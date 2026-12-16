@@ -65,6 +65,6 @@ test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.tes
 test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 2.075s
+Ran 65 tests in 2.025s
 
 OK

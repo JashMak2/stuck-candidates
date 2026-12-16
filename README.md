@@ -11,8 +11,7 @@ draft for each hiring manager. **It never sends anything.** You check each draft
 2. **Start the tool.**
    - **Windows:** drag the CSV file onto **Windows - drag CSV here**. You can also double-click it
      and pick the file.
-   - **Mac:** double-click **Mac - drag CSV here** and pick the file. Despite its name, dragging
-     onto it does not work on a Mac.
+   - **Mac:** double-click **Mac - double-click me** and pick the file.
 3. **Read the window.** It says what it found, then opens the results folder.
    Press any key to close it.
 4. **Open report.html** in the results folder.
