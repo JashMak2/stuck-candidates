@@ -33,6 +33,19 @@ def _new_folder(parent, name):
             folder = parent / ("%s-%d" % (name, number))
 
 
+def process(csv_path, as_of, config_path, out):
+    """Read the export and write the results. Returns (result, report path, drafts)."""
+    cfg = config.load(config_path)
+    export = reader.read(csv_path, cfg.slash_dates, set(cfg.limits) | cfg.closed,
+                         cfg.placeholders)
+    result = rules.evaluate(records.merge(export.rows, as_of, cfg), export, as_of, cfg)
+    folder = _new_folder(Path(out), as_of.isoformat())
+    page = folder / "report.html"
+    page.write_text(report.render(result, as_of, Path(csv_path).name),
+                    encoding="utf-8", errors="replace")
+    return result, page, drafts.write(result, as_of, cfg, folder)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="List stuck candidates for each hiring manager.")
     parser.add_argument("csv", help="the applicant export")
@@ -43,15 +56,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     try:
-        cfg = config.load(args.config)
-        export = reader.read(args.csv, cfg.slash_dates, set(cfg.limits) | cfg.closed,
-                             cfg.placeholders)
-        result = rules.evaluate(records.merge(export.rows, args.as_of, cfg), export, args.as_of, cfg)
-        folder = _new_folder(Path(args.out), args.as_of.isoformat())
-        page = folder / "report.html"
-        page.write_text(report.render(result, args.as_of, Path(args.csv).name),
-                        encoding="utf-8", errors="replace")
-        written = drafts.write(result, args.as_of, cfg, folder)
+        result, page, written = process(args.csv, args.as_of, args.config, args.out)
     except (config.ConfigError, reader.ReadError) as error:
         print("Error: %s" % error, file=sys.stderr)
         return 1

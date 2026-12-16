@@ -11,6 +11,34 @@ test_reordered_extra_columns (tests.test_files.FilesTest.test_reordered_extra_co
 test_semicolon (tests.test_files.FilesTest.test_semicolon) ... ok
 test_statuses (tests.test_files.FilesTest.test_statuses) ... ok
 test_unreadable_dates (tests.test_files.FilesTest.test_unreadable_dates) ... ok
+test_last_updated_warns (tests.test_followups.DateColumnTest.test_last_updated_warns) ... ok
+test_status_date_is_preferred_and_silent (tests.test_followups.DateColumnTest.test_status_date_is_preferred_and_silent) ... ok
+test_greeting_summary_and_date_style (tests.test_followups.DraftTest.test_greeting_summary_and_date_style) ... ok
+test_note_in_last_column (tests.test_followups.NotesTest.test_note_in_last_column) ... ok
+test_note_in_middle_column (tests.test_followups.NotesTest.test_note_in_middle_column) ... ok
+test_note_in_middle_column_with_last_cell_missing (tests.test_followups.NotesTest.test_note_in_middle_column_with_last_cell_missing) ... ok
+test_placeholders_are_treated_as_blank (tests.test_followups.PlaceholderTest.test_placeholders_are_treated_as_blank) ... ok
+test_comma_in_job_title (tests.test_followups.ShapeTest.test_comma_in_job_title) ... ok
+test_comma_in_name_with_score_cell_left_off (tests.test_followups.ShapeTest.test_comma_in_name_with_score_cell_left_off) ... ok
+test_missing_required_column (tests.test_followups.ShapeTest.test_missing_required_column) ... ok
+test_spare_empty_cell_with_blank_date_is_read (tests.test_followups.ShapeTest.test_spare_empty_cell_with_blank_date_is_read) ... ok
+test_different_names_are_never_merged (tests.test_followups.SharedEmailTest.test_different_names_are_never_merged) ... ok
+test_many_names_are_summarised (tests.test_followups.SharedEmailTest.test_many_names_are_summarised) ... ok
+test_dragged_file (tests.test_launch.LaunchTest.test_dragged_file) ... ok
+test_errors_say_what_to_do (tests.test_launch.LaunchTest.test_errors_say_what_to_do) ... ok
+test_picked_file (tests.test_launch.LaunchTest.test_picked_file) ... ok
+test_windows_launcher_has_windows_line_endings (tests.test_launch.LaunchTest.test_windows_launcher_has_windows_line_endings) ... ok
+test_quote_that_never_closes_is_flagged_and_eats_nothing (tests.test_multiline.MultilineTest.test_quote_that_never_closes_is_flagged_and_eats_nothing) ... ok
+test_stray_quote_closed_by_a_later_quoted_field_is_flagged (tests.test_multiline.MultilineTest.test_stray_quote_closed_by_a_later_quoted_field_is_flagged) ... ok
+test_unclosed_quote_on_last_line_is_flagged (tests.test_multiline.MultilineTest.test_unclosed_quote_on_last_line_is_flagged) ... ok
+test_valid_multiline_note_is_not_flagged (tests.test_multiline.MultilineTest.test_valid_multiline_note_is_not_flagged) ... ok
+test_2_control_row_with_trailing_comma (tests.test_recheck.RecheckTest.test_2_control_row_with_trailing_comma) ... ok
+test_2_row_without_trailing_comma_is_read (tests.test_recheck.RecheckTest.test_2_row_without_trailing_comma_is_read) ... ok
+test_3_control_quoted_comma (tests.test_recheck.RecheckTest.test_3_control_quoted_comma) ... ok
+test_3_control_spare_empty_cell (tests.test_recheck.RecheckTest.test_3_control_spare_empty_cell) ... ok
+test_3_control_unquoted_comma_with_score (tests.test_recheck.RecheckTest.test_3_control_unquoted_comma_with_score) ... ok
+test_3_unquoted_comma_with_blank_score (tests.test_recheck.RecheckTest.test_3_unquoted_comma_with_blank_score) ... ok
+test_4_dummy_address_does_not_hide_overdue_people (tests.test_recheck.RecheckTest.test_4_dummy_address_does_not_hide_overdue_people) ... ok
 test_01_stray_quote_last_column (tests.test_review.ReviewTest.test_01_stray_quote_last_column) ... ok
 test_01_stray_quote_name_column (tests.test_review.ReviewTest.test_01_stray_quote_name_column) ... ok
 test_02_placeholder_emails_not_merged (tests.test_review.ReviewTest.test_02_placeholder_emails_not_merged) ... ok
@@ -32,32 +60,8 @@ test_13_xlsx_says_save_as_csv (tests.test_review.ReviewTest.test_13_xlsx_says_sa
 test_14_unquoted_comma_is_reported_as_malformed (tests.test_review.ReviewTest.test_14_unquoted_comma_is_reported_as_malformed) ... ok
 test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.test_15_comma_only_rows_do_not_bury_the_report) ... ok
 test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
-test_quote_that_never_closes_is_flagged_and_eats_nothing (tests.test_multiline.MultilineTest.test_quote_that_never_closes_is_flagged_and_eats_nothing) ... ok
-test_stray_quote_closed_by_a_later_quoted_field_is_flagged (tests.test_multiline.MultilineTest.test_stray_quote_closed_by_a_later_quoted_field_is_flagged) ... ok
-test_unclosed_quote_on_last_line_is_flagged (tests.test_multiline.MultilineTest.test_unclosed_quote_on_last_line_is_flagged) ... ok
-test_valid_multiline_note_is_not_flagged (tests.test_multiline.MultilineTest.test_valid_multiline_note_is_not_flagged) ... ok
-test_last_updated_warns (tests.test_followups.DateColumnTest.test_last_updated_warns) ... ok
-test_status_date_is_preferred_and_silent (tests.test_followups.DateColumnTest.test_status_date_is_preferred_and_silent) ... ok
-test_greeting_summary_and_date_style (tests.test_followups.DraftTest.test_greeting_summary_and_date_style) ... ok
-test_note_in_last_column (tests.test_followups.NotesTest.test_note_in_last_column) ... ok
-test_note_in_middle_column (tests.test_followups.NotesTest.test_note_in_middle_column) ... ok
-test_note_in_middle_column_with_last_cell_missing (tests.test_followups.NotesTest.test_note_in_middle_column_with_last_cell_missing) ... ok
-test_placeholders_are_treated_as_blank (tests.test_followups.PlaceholderTest.test_placeholders_are_treated_as_blank) ... ok
-test_comma_in_job_title (tests.test_followups.ShapeTest.test_comma_in_job_title) ... ok
-test_comma_in_name_with_score_cell_left_off (tests.test_followups.ShapeTest.test_comma_in_name_with_score_cell_left_off) ... ok
-test_missing_required_column (tests.test_followups.ShapeTest.test_missing_required_column) ... ok
-test_spare_empty_cell_with_blank_date_is_read (tests.test_followups.ShapeTest.test_spare_empty_cell_with_blank_date_is_read) ... ok
-test_different_names_are_never_merged (tests.test_followups.SharedEmailTest.test_different_names_are_never_merged) ... ok
-test_many_names_are_summarised (tests.test_followups.SharedEmailTest.test_many_names_are_summarised) ... ok
-test_2_control_row_with_trailing_comma (tests.test_recheck.RecheckTest.test_2_control_row_with_trailing_comma) ... ok
-test_2_row_without_trailing_comma_is_read (tests.test_recheck.RecheckTest.test_2_row_without_trailing_comma_is_read) ... ok
-test_3_control_quoted_comma (tests.test_recheck.RecheckTest.test_3_control_quoted_comma) ... ok
-test_3_control_spare_empty_cell (tests.test_recheck.RecheckTest.test_3_control_spare_empty_cell) ... ok
-test_3_control_unquoted_comma_with_score (tests.test_recheck.RecheckTest.test_3_control_unquoted_comma_with_score) ... ok
-test_3_unquoted_comma_with_blank_score (tests.test_recheck.RecheckTest.test_3_unquoted_comma_with_blank_score) ... ok
-test_4_dummy_address_does_not_hide_overdue_people (tests.test_recheck.RecheckTest.test_4_dummy_address_does_not_hide_overdue_people) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 2.394s
+Ran 62 tests in 2.103s
 
 OK

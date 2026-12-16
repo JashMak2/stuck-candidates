@@ -1,76 +1,91 @@
 # Stuck candidates
 
-Takes the weekly applicant export (CSV) and makes:
-- `report.html`: everything, for the office manager
-- one `.eml` email draft per hiring manager
+Turns the weekly applicant export into a list of candidates who are waiting too long, with an email
+draft for each hiring manager. **It never sends anything.** You check each draft and send it.
 
-It sends nothing. The rules are in [DEFINITION.md](DEFINITION.md).
+# For the office manager
 
-## 1. Install Python (once)
+## Each week
+1. **Get the export as a CSV file.** Download it from your applicant system. If you only have it
+   open in Excel, choose **File > Save As** and pick **CSV UTF-8**.
+2. **Start the tool.**
+   - **Windows:** drag the CSV file onto **run_windows.bat**. You can also double-click it and pick
+     the file.
+   - **Mac:** double-click **run_mac.command** and pick the file.
+3. **Read the window.** It says what it found, then opens the results folder.
+   Press any key to close it.
+4. **Open report.html** in the results folder.
+5. **Send the drafts.** Open each file ending in `.eml`, check it, and send it. If it will not let
+   you edit or send, choose **Forward** and remove "FW:" from the subject.
 
-**Windows**
-1. Go to https://www.python.org/downloads/ and download the latest Python for Windows.
-2. Open the downloaded file. If there is a box **"Add python.exe to PATH"**, tick it.
-3. Click **Install Now** and wait for it to finish.
-4. Open the Start menu, type `cmd`, press Enter. Type `py --version` and press Enter.
-   You should see `Python 3.` followed by numbers. If not, try `python --version`.
+## Where the results are
+In the **out** folder, inside the tool's folder. Each run makes a new folder named with the date,
+year first, such as `2026-12-16`. **The newest is the one with the highest date.** If you ran it
+more than once that day, you will also see `2026-12-16-2`, `-3` and so on: use the highest number.
 
-**Mac**
-1. Go to https://www.python.org/downloads/ and download the latest Python for macOS.
-2. Open the downloaded file and click through the installer.
-3. Open **Terminal** (press Command+Space, type `terminal`, press Enter).
-   Type `python3 --version` and press Enter. You should see `Python 3.` followed by numbers.
+The results contain applicant names and emails. Delete old folders when you no longer need them.
 
-Nothing else needs installing. If your computer blocks the installer, ask whoever manages it.
+## What the words mean
+| Word | Meaning |
+|---|---|
+| **Stuck** | Waiting longer than allowed, or has no readable date. |
+| **Unassigned** | The export names no hiring manager, so no draft is made. Follow these up yourself. |
+| **Records to check** | The export disagrees with itself, or people with different names share an email. |
+| **Merged** | The same person and job appeared more than once, and was counted as one. |
+| **Problem** | A line that could not be judged, such as a blank or unfamiliar status. Fix it in your applicant system. |
 
-## 2. First time only: set up the folder
-Put this whole folder somewhere easy to find, such as Documents. If it came as a zip, unzip it first.
+## If something goes wrong
+| Message you see | What to do |
+|---|---|
+| "Excel (.xlsx) file, not a CSV" | In Excel, File > Save As > CSV UTF-8. Use the new file. |
+| "is empty: there is no header row" | Download the export again. |
+| "Missing column(s)" | Check you picked the applicant export. If you did, ask whoever set this up. |
+| "No file was chosen" | Start again and pick the file. |
+| "Please use one file at a time" | Drag only one file. |
+| "mistake in the settings file" | Undo your last change to config.ini and save, or ask whoever set this up. |
+| "Python is not installed" | Ask whoever set this up, or whoever manages your computer. |
+| "the rest of the tool is missing" | Unzip the whole folder first (Windows: right-click, Extract All). |
+| "export may be old" | Check you picked this week's file. |
+| "file may use day/month" | Ask whoever set this up before sending: days could be wrong. |
+| The computer blocks the file from opening | Ask whoever manages your computer. |
 
-## First time only: add your managers' email addresses
-**Do this before your first run.** Without it, every draft has an empty "To" line.
+# For whoever sets it up
+
+**Tested on a Mac only. Windows and Outlook are untested.** Try one full run and one draft on the
+office manager's computer before relying on it.
+
+## 1. Install Python
+The tool needs Python 3.8 or newer. Nothing else. Get it from https://www.python.org/downloads/
+and run the installer. **If you're unsure, ask whoever manages your computer.**
+
+## 2. Put the folder in place
+If it came as a zip, extract it first. On Windows, right-click the zip and choose **Extract All**.
+Do not run it from inside the zip. Put the folder somewhere easy to find, such as Documents.
+
+## 3. Add the managers' email addresses
+**Do this before the first real run**, or every draft has an empty "To" line.
 
 1. Open `config.ini` in Notepad (Windows) or TextEdit (Mac).
-2. Go to the `[managers]` section at the bottom.
-3. Add one line for each hiring manager. Write the name exactly as it appears in the export, then
-   `=`, then their email. Do not start the line with `#`, which makes it an ignored note.
+2. Under `[managers]` at the bottom, add one line per hiring manager, with the name exactly as it
+   appears in the export. **Do not put `#` at the start**: that turns the line into a note.
 
        [managers]
        Dana Wu = dana@yourcompany.com
        Mike Torres = mike@yourcompany.com
 
-4. Save the file.
+3. **Save the file.**
 
-After your next run, the terminal says `(no email address in config.ini)` next to any manager
-still missing. Add a line when a new hiring manager joins.
+## 4. Check it works
+Use `sample_export.csv` with the launcher. It should finish with "DONE" and open a results folder.
+It will say the export may be old, which is expected for the sample. **Delete that results folder
+afterwards** so nobody sends the sample drafts.
 
-## 3. Each week
-1. Save the applicant export as a CSV file (not .xlsx: in Excel use File > Save As > CSV).
-2. Open a terminal in this folder:
-   - **Windows:** open the folder, click the address bar, type `cmd`, press Enter.
-   - **Mac:** open Terminal, type `cd ` (with a space), drag this folder onto the window, press Enter.
-3. Type the command below with a space at the end, drag the CSV file onto the window, then press Enter.
-   - Windows: `py stuck_candidates.py `
-   - Mac: `python3 stuck_candidates.py `
-4. Open the new folder under `out`, named with today's date. Running again the same day makes a
-   second folder (`-2`), so use the newest one.
-5. Read `report.html` first. Deal with the **Unassigned** list and problem rows yourself.
-6. Open each `.eml` file, check it, and send it.
-
-### If a draft does not open as an editable email
-This depends on the Outlook version. Test one draft before relying on it. If it opens read-only,
-choose **Forward** (and remove "FW:" from the subject), or copy the text into a new email.
-
-The files in `out` contain applicant names and emails. Delete old folders when you no longer need them.
-
-## Counting from another date
-`--as-of 2026-12-01` counts days up to that date instead of today. You will see a warning if the
-export looks old.
-
-## Changing the limits
-Edit `config.ini`:
+## Settings
+All in `config.ini`.
 - `[limits]`: days allowed in each status. Stuck means **more than** that number. Keep the lines in
   hiring-stage order.
 - `[closed]`: finished statuses.
+- `stale_export_days`: warn when the newest date in the export is older than this.
 - `future_interview_days`: how far ahead an Interview Scheduled date may be.
 - `placeholder_emails`: what people type when there is no email. Treated as blank.
 - `slash_dates`: `mdy` if `11/12/2026` means November 12, `dmy` if it means 11 December.
@@ -91,7 +106,19 @@ row must start in the first 5 lines.
 If both names for a column are present, the first one listed is used. `Last Updated` gives a
 warning, because it may reset on any edit and make days stuck too low.
 
+## Running from a terminal
+`python3 stuck_candidates.py export.csv` (Windows: `py stuck_candidates.py export.csv`).
+Add `--as-of 2026-12-01` to count days up to another date.
+
+## Tests
+On a Mac, in this folder: `python3 -m unittest tests/test_*.py`
+
+The rules are in [DEFINITION.md](DEFINITION.md). A run of the sample with `--as-of 2026-12-01`
+should match `tests/expected_sample.md`.
+
 ## Known limits
+- **Windows drag and drop:** a file name containing `&` and no spaces will not open. Rename it, or
+  double-click the launcher and pick the file.
 - **Two matching quote typos.** If a note starts with a stray quote and a later row's note ends
   with one, it looks exactly like a valid multi-line note. The rows between are absorbed into it
   with no warning. Compare "Rows read" with the row count in your applicant system.
@@ -99,7 +126,3 @@ warning, because it may reset on any edit and make days stuck too low.
   later columns without being noticed.
 - **A placeholder email that is not listed** in `placeholder_emails` flags everyone who shares it.
   Add it to the list in `config.ini`.
-
-## Sample run
-`python3 stuck_candidates.py sample_export.csv --as-of 2026-12-01`
-should match `tests/expected_sample.md`.
