@@ -61,8 +61,10 @@ Your **help contact** is named at the top of the setup section below.
 
 **Help contact: ____** (fill this in when you set it up)
 
-**Tested on a Mac only. Windows and Outlook are untested.** Try one full run and one draft on the
-office manager's computer before relying on it.
+**Tested on a Mac only. Windows and Outlook are untested.** On the Mac, the launcher was also
+double-clicked by hand in Finder and run on the sample file (see
+[evidence/manual_tests.md](evidence/manual_tests.md)). Try one full run and one draft on the office
+manager's computer before relying on it.
 
 ## 1. Install Python
 The tool needs Python 3.8 or newer. Nothing else. Get it from https://www.python.org/downloads/
