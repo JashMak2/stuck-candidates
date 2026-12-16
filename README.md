@@ -23,10 +23,25 @@ It sends nothing. The rules are in [DEFINITION.md](DEFINITION.md).
 
 Nothing else needs installing. If your computer blocks the installer, ask whoever manages it.
 
-## 2. Set up (once)
-1. Put this whole folder somewhere easy to find, such as Documents. If it came as a zip, unzip it first.
-2. Open `config.ini` in Notepad or TextEdit. Under `[managers]`, add each manager's email:
-   `Dana Wu = dana@yourcompany.com`
+## 2. First time only: set up the folder
+Put this whole folder somewhere easy to find, such as Documents. If it came as a zip, unzip it first.
+
+## First time only: add your managers' email addresses
+**Do this before your first run.** Without it, every draft has an empty "To" line.
+
+1. Open `config.ini` in Notepad (Windows) or TextEdit (Mac).
+2. Go to the `[managers]` section at the bottom.
+3. Add one line for each hiring manager. Write the name exactly as it appears in the export, then
+   `=`, then their email. Do not start the line with `#`, which makes it an ignored note.
+
+       [managers]
+       Dana Wu = dana@yourcompany.com
+       Mike Torres = mike@yourcompany.com
+
+4. Save the file.
+
+After your next run, the terminal says `(no email address in config.ini)` next to any manager
+still missing. Add a line when a new hiring manager joins.
 
 ## 3. Each week
 1. Save the applicant export as a CSV file (not .xlsx: in Excel use File > Save As > CSV).
@@ -57,6 +72,7 @@ Edit `config.ini`:
   hiring-stage order.
 - `[closed]`: finished statuses.
 - `future_interview_days`: how far ahead an Interview Scheduled date may be.
+- `placeholder_emails`: what people type when there is no email. Treated as blank.
 - `slash_dates`: `mdy` if `11/12/2026` means November 12, `dmy` if it means 11 December.
 
 ## Columns
@@ -81,7 +97,8 @@ warning, because it may reset on any edit and make days stuck too low.
   with no warning. Compare "Rows read" with the row count in your applicant system.
 - **A value missing from the middle of a row** (not left empty, but with its comma gone) can shift
   later columns without being noticed.
-- **A shared placeholder email** (such as `noemail@noemail.com`) flags everyone who uses it.
+- **A placeholder email that is not listed** in `placeholder_emails` flags everyone who shares it.
+  Add it to the list in `config.ini`.
 
 ## Sample run
 `python3 stuck_candidates.py sample_export.csv --as-of 2026-12-01`

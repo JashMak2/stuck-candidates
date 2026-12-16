@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stuck import config, reader, records, rules
+from stuck import config, drafts, reader, records, rules
 
 ROOT = Path(__file__).resolve().parent.parent
 AS_OF = datetime.date(2026, 12, 1)
@@ -78,6 +78,30 @@ class SharedEmailTest(unittest.TestCase):
     def test_many_names_are_summarised(self):
         _, merged, _ = run(HEADER, *["P%d,no@no.com,Cook,Mo,Offer Sent,2026-11-01," % n for n in range(9)])
         self.assertEqual((len(merged[0].shares), merged[0].shares_more), (3, 5))
+
+
+class PlaceholderTest(unittest.TestCase):
+    def test_placeholders_are_treated_as_blank(self):
+        cfg = config.load(ROOT / "config.ini")
+        rows = ["%s,%s,Cook,Mo,Offer Sent,2026-11-01,5," % (name, email)
+                for email in ("noemail@noemail.com", "NONE@none.com", "n/a", "NA", "none")
+                for name in ("Ann", "Ann", "Ben")]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "export.csv"
+            path.write_text("\n".join([HEADER] + rows), encoding="utf-8")
+            export = reader.read(path, placeholders=cfg.placeholders)
+        merged = records.merge(export.rows, AS_OF, cfg)
+        self.assertEqual((len(merged), [r for r in merged if r.flagged]), (15, []))
+        self.assertEqual({r.row.problem for r in merged}, {None})
+
+
+class DraftTest(unittest.TestCase):
+    def test_greeting_summary_and_date_style(self):
+        _, _, result = run(HEADER, "Kai Brown,k@x.com,Cook,Mike Torres,Offer Sent,2026-11-11,5")
+        text = drafts.body(result.managers[0], AS_OF, result.warnings)
+        self.assertTrue(text.startswith("Hi Mike,\n\n1 stuck, 0 to check. Longest wait: 20 days (Kai Brown)."))
+        self.assertIn("as of 1 Dec 2026.", text)
+        self.assertNotRegex(text, r"\d{4}-\d\d-\d\d")
 
 
 class DateColumnTest(unittest.TestCase):

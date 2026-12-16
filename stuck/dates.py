@@ -55,6 +55,11 @@ def parse(text, slash_dates="mdy"):
     return None
 
 
+def show(date):
+    """The one date style used in reports and emails: 1 Dec 2026."""
+    return "%d %s %d" % (date.day, _MONTHS[date.month - 1][:3].title(), date.year)
+
+
 def only_other_order(text, slash_dates="mdy"):
     """True if a numeric date is impossible as configured but fine the other way round."""
     match = _NUMERIC.match(_without_time(text))

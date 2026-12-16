@@ -44,7 +44,8 @@ def main(argv=None):
 
     try:
         cfg = config.load(args.config)
-        export = reader.read(args.csv, cfg.slash_dates, set(cfg.limits) | cfg.closed)
+        export = reader.read(args.csv, cfg.slash_dates, set(cfg.limits) | cfg.closed,
+                             cfg.placeholders)
         result = rules.evaluate(records.merge(export.rows, args.as_of, cfg), export, args.as_of, cfg)
         folder = _new_folder(Path(args.out), args.as_of.isoformat())
         page = folder / "report.html"

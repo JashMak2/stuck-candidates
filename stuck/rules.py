@@ -147,7 +147,7 @@ def _warnings(rows, as_of, cfg):
     newest = max((row.date for row in rows if row.date and row.date <= as_of), default=None)
     if newest and (as_of - newest).days > cfg.stale_days:
         warnings.append("This export may be old: its newest status date is %s, %d days before %s."
-                        % (newest.isoformat(), (as_of - newest).days, as_of.isoformat()))
+                        % (dates.show(newest), (as_of - newest).days, dates.show(as_of)))
     swapped = [row.date_text for row in rows if dates.only_other_order(row.date_text, cfg.slash_dates)]
     if swapped:
         used, other = ("month/day", "day/month") if cfg.slash_dates == "mdy" else ("day/month", "month/day")

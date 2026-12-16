@@ -1,7 +1,7 @@
 """Write the HTML report, and the entry wording shared with the email drafts."""
 from html import escape
 
-from . import rules
+from . import dates, rules
 from .config import EMAIL, key
 
 
@@ -17,7 +17,7 @@ def days_text(entry):
 def date_text(row):
     """The status date in one unambiguous form."""
     if row.date:
-        return "%d %s" % (row.date.day, row.date.strftime("%b %Y"))
+        return dates.show(row.date)
     return "'%s' (unreadable)" % row.date_text if row.date_text else "missing"
 
 
@@ -101,10 +101,17 @@ th{background:#f0f0f0}.note{color:#555;font-size:90%}
 .flag,.warning{background:#fff3cd;padding:4px 6px;font-weight:bold}"""
 
 
+HOW_TO_USE = ("<h2>How to use this report</h2><p>Open each manager's .eml draft in this folder, "
+              "check it and send it. Nothing is sent automatically. Handle the <b>Unassigned</b> "
+              "list and <b>Records to check</b> yourself, and fix any <b>Problem rows</b> in your "
+              "applicant system. Records to check also appear in the manager's draft, so agree "
+              "who is following them up.</p>")
+
+
 def render(result, as_of, source_name):
     parts = ['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-             "<title>Stuck candidates %s</title><style>%s</style></head><body>" % (as_of.isoformat(), STYLE),
-             "<h1>Stuck candidates as of %s</h1><p>From %s</p>" % (as_of.isoformat(), escape(source_name))]
+             "<title>Stuck candidates %s</title><style>%s</style></head><body>" % (dates.show(as_of), STYLE),
+             "<h1>Stuck candidates as of %s</h1><p>From %s</p>" % (dates.show(as_of), escape(source_name)), HOW_TO_USE]
     parts += ['<p class="warning">%s</p>' % escape(w) for w in result.notices + result.warnings]
     if result.broken_lines:
         parts.append('<p class="warning">Unclosed quote or broken row on line(s) %s. '

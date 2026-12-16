@@ -3,7 +3,7 @@ import re
 from email.message import EmailMessage
 from email.policy import SMTP
 
-from . import report
+from . import dates, report
 from .config import key
 
 _RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)$", re.IGNORECASE)
@@ -29,9 +29,31 @@ def _block(entry, detail):
     return lines + [""]
 
 
+_TITLES = {"mr", "mrs", "ms", "mx", "dr"}
+
+
+def _first_name(name):
+    if "," in name:  # "Torres, Mike"
+        name = name.split(",", 1)[1].strip() or name
+    words = name.split()
+    while len(words) > 1 and words[0].rstrip(".").casefold() in _TITLES:
+        words.pop(0)
+    return words[0]
+
+
+def _summary(manager):
+    text = "%d stuck, %d to check." % (len(manager.stuck), len(manager.flagged) + len(manager.please_check))
+    timed = [e for e in manager.stuck if e.days is not None]
+    if timed:
+        longest = max(timed, key=lambda e: e.days)
+        text += " Longest wait: %s (%s)." % (
+            report.days_text(longest), longest.row.name or longest.row.email or "no name")
+    return text
+
+
 def body(manager, as_of, warnings):
-    lines = ["Hi %s," % manager.name, "",
-             "Here are the candidates who need your attention as of %s." % as_of.isoformat(), ""]
+    lines = ["Hi %s," % _first_name(manager.name), "", _summary(manager), "",
+             "Here are the candidates who need your attention as of %s." % dates.show(as_of), ""]
     for warning in warnings:
         lines += ["NOTE: " + warning, ""]
     if manager.stuck:
@@ -74,7 +96,7 @@ def write(result, as_of, cfg, folder):
         if address:
             message["To"] = address
         count = len(manager.stuck) + len(manager.flagged) + len(manager.please_check)
-        message["Subject"] = "Candidates needing action (%d), as of %s" % (count, as_of.isoformat())
+        message["Subject"] = "Candidates needing action (%d), as of %s" % (count, dates.show(as_of))
         message["X-Unsent"] = "1"  # opens as an editable draft where supported
         message.set_content(body(manager, as_of, result.warnings), charset="utf-8")
         path = folder / _filename(manager.name, used)

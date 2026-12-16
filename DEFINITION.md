@@ -38,6 +38,7 @@ All limits and the list of closed statuses are in one config file.
   - rows differ in status and the newest can't be determined (blank date or same date). The furthest stage is kept, with closed statuses counting as furthest;
   - the rows name different hiring managers.
 - A blank or unknown status has no stage. Any status conflict involving one is flagged. If the newest row can't be determined, the blank or unknown row is kept so the manager checks it.
+- Placeholder emails (`noemail@noemail.com`, `none@none.com`, `n/a`, `na`, `none`; the list is in the config file) are treated as blank: never merged, never flagged as shared.
 - Candidates whose email is also used under another name are each listed with their own status and flagged "shares an email with X".
 - A flagged candidate is shown to the manager even if not over the limit.
 - Each entry notes any other jobs the same name and email applied for.
@@ -83,3 +84,4 @@ Every non-blank line after the header is counted exactly once, and the five coun
 12. Which computer and which Outlook does the office manager use? Is Python already on it?
 13. Should managers see assessment scores?
 14. Does applicant data have to stay on that computer?
+15. What do you type when a candidate has no email?

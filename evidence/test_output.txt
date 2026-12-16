@@ -38,9 +38,11 @@ test_unclosed_quote_on_last_line_is_flagged (tests.test_multiline.MultilineTest.
 test_valid_multiline_note_is_not_flagged (tests.test_multiline.MultilineTest.test_valid_multiline_note_is_not_flagged) ... ok
 test_last_updated_warns (tests.test_followups.DateColumnTest.test_last_updated_warns) ... ok
 test_status_date_is_preferred_and_silent (tests.test_followups.DateColumnTest.test_status_date_is_preferred_and_silent) ... ok
+test_greeting_summary_and_date_style (tests.test_followups.DraftTest.test_greeting_summary_and_date_style) ... ok
 test_note_in_last_column (tests.test_followups.NotesTest.test_note_in_last_column) ... ok
 test_note_in_middle_column (tests.test_followups.NotesTest.test_note_in_middle_column) ... ok
 test_note_in_middle_column_with_last_cell_missing (tests.test_followups.NotesTest.test_note_in_middle_column_with_last_cell_missing) ... ok
+test_placeholders_are_treated_as_blank (tests.test_followups.PlaceholderTest.test_placeholders_are_treated_as_blank) ... ok
 test_comma_in_job_title (tests.test_followups.ShapeTest.test_comma_in_job_title) ... ok
 test_comma_in_name_with_score_cell_left_off (tests.test_followups.ShapeTest.test_comma_in_name_with_score_cell_left_off) ... ok
 test_missing_required_column (tests.test_followups.ShapeTest.test_missing_required_column) ... ok
@@ -56,6 +58,6 @@ test_3_unquoted_comma_with_blank_score (tests.test_recheck.RecheckTest.test_3_un
 test_4_dummy_address_does_not_hide_overdue_people (tests.test_recheck.RecheckTest.test_4_dummy_address_does_not_hide_overdue_people) ... ok
 
 ----------------------------------------------------------------------
-Ran 56 tests in 2.385s
+Ran 58 tests in 2.394s
 
 OK

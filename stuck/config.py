@@ -5,6 +5,9 @@ import re
 EMAIL = re.compile(r"[^@\s,;<>\"()]+@[^@\s,;<>\"()]+\.[^@\s,;<>\"()]+$")
 
 
+PLACEHOLDER_EMAILS = "noemail@noemail.com, none@none.com, n/a, na, none"
+
+
 class ConfigError(Exception):
     pass
 
@@ -15,13 +18,14 @@ def key(text):
 
 
 class Config:
-    def __init__(self, limits, closed, slash_dates, stale_days, emails, future_days):
+    def __init__(self, limits, closed, slash_dates, stale_days, emails, future_days, placeholders):
         self.limits = limits            # status key -> days, in stage order
         self.closed = closed            # set of status keys
         self.slash_dates = slash_dates  # "mdy" or "dmy"
         self.stale_days = stale_days
         self.emails = emails            # manager key -> address
         self.future_days = future_days  # how far ahead an interview may be booked
+        self.placeholders = placeholders  # what people type when there is no email
         self._rank = {status: i for i, status in enumerate(limits)}
 
     def is_known(self, status):
@@ -82,6 +86,9 @@ def load(path):
     future = _whole_number(parser.get("settings", "future_interview_days", fallback="60"),
                            "future_interview_days")
 
+    typed = parser.get("settings", "placeholder_emails", fallback=PLACEHOLDER_EMAILS)
+    placeholders = {key(value) for value in typed.split(",") if value.strip()}
+
     emails = {}
     if parser.has_section("managers"):
         for name, address in parser.items("managers"):
@@ -92,4 +99,4 @@ def load(path):
                 raise ConfigError("Email for %s does not look right: %s" % (name, address))
             emails[key(name)] = address
 
-    return Config(limits, closed, slash, stale, emails, future)
+    return Config(limits, closed, slash, stale, emails, future, placeholders)
