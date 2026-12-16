@@ -1,0 +1,144 @@
+"""Write the HTML report, and the entry wording shared with the email drafts."""
+from html import escape
+
+from . import rules
+from .config import EMAIL, key
+
+
+def who(row):
+    name = row.name or row.email or "(no name)"
+    return "%s, %s" % (name, row.job or "no job title")
+
+
+def days_text(entry):
+    return "days unknown" if entry.days is None else "%d day%s" % (entry.days, "" if entry.days == 1 else "s")
+
+
+def date_text(row):
+    """The status date in one unambiguous form."""
+    if row.date:
+        return "%d %s" % (row.date.day, row.date.strftime("%b %Y"))
+    return "'%s' (unreadable)" % row.date_text if row.date_text else "missing"
+
+
+def _entry_text(row, record, line_numbers):
+    parts = ["%s (%s)" % (row.status or "blank status", date_text(row))]
+    rows = [record.row] + record.merged
+    if len({key(r.name) for r in rows if r.name}) > 1:
+        parts.append("name %s" % (row.name or "blank"))
+    if len({key(r.manager) for r in rows if r.manager}) > 1:
+        parts.append("manager %s" % (row.manager or "blank"))
+    text = ", ".join(parts)
+    return "line %d: %s" % (row.line, text) if line_numbers else text
+
+
+def notes(entry, line_numbers=False):
+    """Extra lines shown under an entry: conflicts and other applications."""
+    record = entry.record
+    out = []
+    if record.flags:
+        all_rows = sorted([record.row] + record.merged, key=lambda r: r.line)
+        text = "CHECK: the export has %d entries for this person and job. %s. Entries: %s." % (
+            len(all_rows), ". ".join(record.flags),
+            "; ".join(_entry_text(r, record, line_numbers) for r in all_rows))
+        if line_numbers:
+            text += " Kept line %d." % record.row.line
+        else:
+            text += " Status used: %s." % (record.row.status or "blank")
+        out.append(text)
+    if record.other_jobs:
+        out.append("Also applied for: " +
+                   ", ".join("%s (%s)" % pair for pair in record.other_jobs))
+    return out
+
+
+def _table(headings, rows):
+    head = "".join("<th>%s</th>" % escape(h) for h in headings)
+    body = "".join("<tr>%s</tr>" % "".join("<td>%s</td>" % cell for cell in row) for row in rows)
+    return "<table><tr>%s</tr>%s</table>" % (head, body)
+
+
+def _candidate(entry):
+    if entry.row.problem:
+        return escape(entry.row.raw)
+    extra = "".join('<div class="%s">%s</div>' % ("flag" if n.startswith("CHECK") else "note", escape(n))
+                    for n in notes(entry, line_numbers=True))
+    email = entry.row.email
+    if not EMAIL.match(email):
+        email = "No usable email, so not checked for duplicates"
+    return '<b>%s</b><div class="note">%s</div>%s' % (escape(who(entry.row)), escape(email), extra)
+
+
+def _manager_section(manager):
+    parts = ["<h2>%s</h2>" % escape(manager.name)]
+    if not manager.needs_attention:
+        parts.append("<p>%s</p>" % ("See Problem rows below." if manager.counts[rules.PROBLEM]
+                                    else "Nothing to action."))
+    if manager.stuck:
+        parts.append("<h3>Stuck (%d)</h3>" % len(manager.stuck))
+        parts.append(_table(
+            ("Candidate", "Status", "Status date", "Why stuck", "Days", "Limit", "Next action"),
+            [(_candidate(e), escape(e.row.status), escape(date_text(e.row)), escape(e.why),
+              "unknown" if e.days is None else str(e.days), str(e.limit), escape(e.action))
+             for e in manager.stuck]))
+    if manager.flagged:
+        parts.append("<h3>Conflicting records (%d)</h3>" % len(manager.flagged))
+        parts.append(_table(("Candidate", "Status kept"),
+                            [(_candidate(e), escape(e.row.status)) for e in manager.flagged]))
+    if manager.please_check:
+        parts.append("<h3>Please check (%d)</h3>" % len(manager.please_check))
+        parts.append(_table(("Candidate", "Status as written", "Status date", "Problem", "Next action"),
+                            [(_candidate(e), escape(e.row.status or "(blank)"), escape(date_text(e.row)),
+                              escape(e.why), escape(e.action)) for e in manager.please_check]))
+    return "".join(parts)
+
+
+STYLE = """body{font-family:Arial,sans-serif;margin:2em;color:#222}
+table{border-collapse:collapse;margin-bottom:1.5em;width:100%}
+th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#f0f0f0}.note{color:#555;font-size:90%}
+.flag,.warning{background:#fff3cd;padding:4px 6px;font-weight:bold}"""
+
+
+def render(result, as_of, source_name):
+    parts = ['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+             "<title>Stuck candidates %s</title><style>%s</style></head><body>" % (as_of.isoformat(), STYLE),
+             "<h1>Stuck candidates as of %s</h1><p>From %s</p>" % (as_of.isoformat(), escape(source_name))]
+    parts += ['<p class="warning">%s</p>' % escape(w) for w in result.warnings]
+    if result.broken_lines:
+        parts.append('<p class="warning">Unclosed quote or broken row on line(s) %s. '
+                     "Check these lines in the export.</p>"
+                     % ", ".join(map(str, result.broken_lines)))
+
+    parts.append("<h2>Summary</h2>")
+    names = ("Manager",) + rules.CATEGORIES + ("Rows",)
+
+    def line(label, counts):
+        return (label,) + tuple(str(counts[c]) for c in rules.CATEGORIES) + (str(sum(counts.values())),)
+
+    summary = [line(escape(m.name), m.counts) for m in result.managers]
+    summary.append(line("<b>Total</b>", result.counts))
+    parts.append(_table(names, summary))
+    parts.append("<p>Rows read: %d. Blank lines skipped: %d.</p>" % (result.rows_read, result.blank_lines))
+
+    parts += [_manager_section(m) for m in result.managers]
+
+    parts.append("<h2>Flagged: conflicting records (%d)</h2>" % len(result.flagged))
+    if result.flagged:
+        parts.append(_table(("Candidate", "Manager"),
+                            [(_candidate(e), escape(e.record.manager or rules.UNASSIGNED))
+                             for e in result.flagged]))
+    parts.append("<h2>Problem rows (%d)</h2>" % len(result.problems))
+    if result.problems:
+        parts.append(_table(("Line", "Candidate", "Manager", "Problem"),
+                            [(str(e.row.line), escape(e.row.raw if e.row.problem else who(e.row)),
+                              escape(e.record.manager or rules.UNASSIGNED), escape(e.why))
+                             for e in result.problems]))
+    parts.append("<h2>Merged rows (%d)</h2>" % len(result.merged))
+    if result.merged:
+        parts.append(_table(
+            ("Line", "Candidate", "Status", "Status date", "Manager", "Merged into line"),
+            [(str(row.line), escape(who(row)), escape(row.status or "(blank)"), escape(date_text(row)),
+              escape(row.manager or "(blank)"), str(into.line)) for row, into in result.merged]))
+    parts.append("</body></html>\n")
+    return "\n".join(parts)

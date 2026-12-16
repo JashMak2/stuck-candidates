@@ -1,0 +1,11 @@
+Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+Cleo Hired,cleo@example.com,Plumber,Mike Torres,Hired,2026-11-01,
+Drew Withdrawn,drew@example.com,Plumber,Mike Torres,Withdrawn,2026-11-01,
+Ellis Rejected,ellis@example.com,Plumber,Mike Torres,Rejected,,
+Flynn Hold,flynn@example.com,Plumber,Mike Torres,On Hold,2026-11-01,
+Gray Blank,gray@example.com,Office Assistant,Dana Wu,,2026-11-01,
+Haven Spaces,haven@example.com,Office Assistant,Dana Wu,   ,,
+Iris Typo,iris@example.com,Office Assistant,Dana Wu,Intervew Scheduled,2026-11-01,
+Joss Nobody,joss@example.com,Electrician,,,2026-11-01,
+Kerry Booked,kerry@example.com,Office Assistant,Dana Wu,Interview Scheduled,2026-12-08,
+Lee Future,lee@example.com,Office Assistant,Dana Wu,Offer Sent,2026-12-08,

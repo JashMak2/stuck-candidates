@@ -1,0 +1,43 @@
+test_blank_dates (tests.test_files.FilesTest.test_blank_dates) ... ok
+test_blank_managers (tests.test_files.FilesTest.test_blank_managers) ... ok
+test_conflicting_statuses (tests.test_files.FilesTest.test_conflicting_statuses) ... ok
+test_day_first_date (tests.test_files.FilesTest.test_day_first_date) ... ok
+test_empty (tests.test_files.FilesTest.test_empty) ... ok
+test_every_data_file_has_an_expectation (tests.test_files.FilesTest.test_every_data_file_has_an_expectation) ... ok
+test_exact_duplicates (tests.test_files.FilesTest.test_exact_duplicates) ... ok
+test_header_only (tests.test_files.FilesTest.test_header_only) ... ok
+test_large (tests.test_files.FilesTest.test_large) ... ok
+test_reordered_extra_columns (tests.test_files.FilesTest.test_reordered_extra_columns) ... ok
+test_semicolon (tests.test_files.FilesTest.test_semicolon) ... ok
+test_statuses (tests.test_files.FilesTest.test_statuses) ... ok
+test_unreadable_dates (tests.test_files.FilesTest.test_unreadable_dates) ... ok
+test_01_stray_quote_last_column (tests.test_review.ReviewTest.test_01_stray_quote_last_column) ... ok
+test_01_stray_quote_name_column (tests.test_review.ReviewTest.test_01_stray_quote_name_column) ... ok
+test_02_placeholder_emails_not_merged (tests.test_review.ReviewTest.test_02_placeholder_emails_not_merged) ... ok
+test_03_shared_email_different_names_is_flagged (tests.test_review.ReviewTest.test_03_shared_email_different_names_is_flagged) ... ok
+test_04_blank_lines_only_is_an_error (tests.test_review.ReviewTest.test_04_blank_lines_only_is_an_error) ... ok
+test_06_day_month_mix_warns (tests.test_review.ReviewTest.test_06_day_month_mix_warns) ... ok
+test_07_extra_date_formats (tests.test_review.ReviewTest.test_07_extra_date_formats) ... ok
+test_08_merge_keeps_the_manager (tests.test_review.ReviewTest.test_08_merge_keeps_the_manager) ... ok
+test_08_merge_with_two_managers_is_flagged (tests.test_review.ReviewTest.test_08_merge_with_two_managers_is_flagged) ... ok
+test_09_future_date_reaches_the_manager (tests.test_review.ReviewTest.test_09_future_date_reaches_the_manager) ... ok
+test_10_far_future_interview_is_not_on_track (tests.test_review.ReviewTest.test_10_far_future_interview_is_not_on_track) ... ok
+test_10_future_closed_row_does_not_silently_win (tests.test_review.ReviewTest.test_10_future_closed_row_does_not_silently_win) ... ok
+test_11_stuck_entry_shows_date_and_email (tests.test_review.ReviewTest.test_11_stuck_entry_shows_date_and_email) ... ok
+test_11_stuck_entry_shows_the_limit (tests.test_review.ReviewTest.test_11_stuck_entry_shows_the_limit) ... ok
+test_12_closed_conflict_has_a_next_action (tests.test_review.ReviewTest.test_12_closed_conflict_has_a_next_action) ... ok
+test_12_conflict_email_has_no_line_numbers (tests.test_review.ReviewTest.test_12_conflict_email_has_no_line_numbers) ... ok
+test_13_title_line_above_header (tests.test_review.ReviewTest.test_13_title_line_above_header) ... ok
+test_13_xlsx_says_save_as_csv (tests.test_review.ReviewTest.test_13_xlsx_says_save_as_csv) ... ok
+test_14_unquoted_comma_is_reported_as_malformed (tests.test_review.ReviewTest.test_14_unquoted_comma_is_reported_as_malformed) ... ok
+test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.test_15_comma_only_rows_do_not_bury_the_report) ... ok
+test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
+test_quote_that_never_closes_is_flagged_and_eats_nothing (tests.test_multiline.MultilineTest.test_quote_that_never_closes_is_flagged_and_eats_nothing) ... ok
+test_stray_quote_closed_by_a_later_quoted_field_is_flagged (tests.test_multiline.MultilineTest.test_stray_quote_closed_by_a_later_quoted_field_is_flagged) ... ok
+test_unclosed_quote_on_last_line_is_flagged (tests.test_multiline.MultilineTest.test_unclosed_quote_on_last_line_is_flagged) ... ok
+test_valid_multiline_note_is_not_flagged (tests.test_multiline.MultilineTest.test_valid_multiline_note_is_not_flagged) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 1.924s
+
+OK

@@ -1,0 +1,322 @@
+Runs with --as-of 2026-12-01. Python 3.14.3 on Darwin. Times are wall clock.
+Files under tests/data/ that are not inputs (README.md, large.expected.json) are not run.
+Non-zero exits are expected for empty, blank-lines-only and .xlsx inputs.
+
+======================================================================
+$ python3 stuck_candidates.py sample_export.csv --as-of 2026-12-01 --out out/evidence/sample_export
+Rows read: 47
+Blank lines skipped: 0
+  Stuck: 26, On track: 14, Closed: 4, Merged: 3, Problem: 0
+Flagged for checking: 2
+Report: out/evidence/sample_export/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/sample_export/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/sample_export/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/blank_dates.csv --as-of 2026-12-01 --out out/evidence/blank_dates
+Rows read: 7
+Blank lines skipped: 0
+  Stuck: 6, On track: 0, Closed: 1, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/blank_dates/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/blank_dates/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/blank_dates/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/blank_managers.csv --as-of 2026-12-01 --out out/evidence/blank_managers
+Rows read: 5
+Blank lines skipped: 0
+  Stuck: 2, On track: 1, Closed: 1, Merged: 0, Problem: 1
+Flagged for checking: 0
+Report: out/evidence/blank_managers/2026-12-01/report.html
+Draft for Mike Torres: out/evidence/blank_managers/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/conflicting_statuses.csv --as-of 2026-12-01 --out out/evidence/conflicting_statuses
+Rows read: 18
+Blank lines skipped: 0
+  Stuck: 1, On track: 4, Closed: 2, Merged: 9, Problem: 2
+Flagged for checking: 7
+Report: out/evidence/conflicting_statuses/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/conflicting_statuses/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/conflicting_statuses/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/day_first_date.csv --as-of 2026-12-01 --out out/evidence/day_first_date
+WARNING: 1 date(s) such as 25/11/2026 are impossible as month/day. The file may use day/month, so days stuck could be wrong.
+Rows read: 3
+Blank lines skipped: 0
+  Stuck: 2, On track: 1, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/day_first_date/2026-12-01/report.html
+Draft for Mike Torres: out/evidence/day_first_date/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/empty.csv --as-of 2026-12-01 --out out/evidence/empty
+Error: tests/data/empty.csv is empty: there is no header row. Export it again.
+exit 1, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/exact_duplicates.csv --as-of 2026-12-01 --out out/evidence/exact_duplicates
+Rows read: 13
+Blank lines skipped: 0
+  Stuck: 5, On track: 2, Closed: 2, Merged: 4, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/exact_duplicates/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/exact_duplicates/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/exact_duplicates/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/header_only.csv --as-of 2026-12-01 --out out/evidence/header_only
+WARNING: The export has no candidate rows.
+Rows read: 0
+Blank lines skipped: 0
+  Stuck: 0, On track: 0, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/header_only/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/large.csv --as-of 2026-12-01 --out out/evidence/large
+WARNING: 205 date(s) such as 26/11/2026 are impossible as month/day. The file may use day/month, so days stuck could be wrong.
+Rows read: 12000
+Blank lines skipped: 0
+  Stuck: 4021, On track: 3364, Closed: 1348, Merged: 2278, Problem: 989
+Flagged for checking: 868
+Report: out/evidence/large/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/large/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/large/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+Draft for Priya Shah: out/evidence/large/2026-12-01/Priya Shah.eml  (no email address in config.ini)
+exit 0, 0.24 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/reordered_extra_columns.csv --as-of 2026-12-01 --out out/evidence/reordered_extra_columns
+Rows read: 6
+Blank lines skipped: 0
+  Stuck: 3, On track: 2, Closed: 1, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/reordered_extra_columns/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/reordered_extra_columns/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/reordered_extra_columns/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/blank_lines_only.csv --as-of 2026-12-01 --out out/evidence/blank_lines_only
+Error: tests/data/review/blank_lines_only.csv is empty: there is no header row. Export it again.
+exit 1, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/comma_only_rows.csv --as-of 2026-12-01 --out out/evidence/comma_only_rows
+Rows read: 1
+Blank lines skipped: 3
+  Stuck: 0, On track: 1, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/comma_only_rows/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/conflict_closed.csv --as-of 2026-12-01 --out out/evidence/conflict_closed
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 0, On track: 0, Closed: 1, Merged: 1, Problem: 0
+Flagged for checking: 1
+Report: out/evidence/conflict_closed/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/conflict_closed/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/date_formats.csv --as-of 2026-12-01 --out out/evidence/date_formats
+Rows read: 7
+Blank lines skipped: 0
+  Stuck: 0, On track: 7, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/date_formats/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/day_month_mix.csv --as-of 2026-12-01 --out out/evidence/day_month_mix
+WARNING: This export may be old: its newest status date is 2026-02-12, 292 days before 2026-12-01.
+WARNING: 1 date(s) such as 25/11/2026 are impossible as month/day. The file may use day/month, so days stuck could be wrong.
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 2, On track: 0, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/day_month_mix/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/day_month_mix/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/export.xlsx --as-of 2026-12-01 --out out/evidence/export
+Error: tests/data/review/export.xlsx is an Excel (.xlsx) file, not a CSV. In Excel choose File > Save As, pick CSV, and run this on the saved file.
+exit 1, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/far_future_booked.csv --as-of 2026-12-01 --out out/evidence/far_future_booked
+Rows read: 1
+Blank lines skipped: 0
+  Stuck: 0, On track: 0, Closed: 0, Merged: 0, Problem: 1
+Flagged for checking: 0
+Report: out/evidence/far_future_booked/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/far_future_booked/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/future_closed_beats_open.csv --as-of 2026-12-01 --out out/evidence/future_closed_beats_open
+WARNING: This export may be old: its newest status date is 2026-11-01, 30 days before 2026-12-01.
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 0, On track: 0, Closed: 1, Merged: 1, Problem: 0
+Flagged for checking: 1
+Report: out/evidence/future_closed_beats_open/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/future_closed_beats_open/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/future_problem.csv --as-of 2026-12-01 --out out/evidence/future_problem
+Rows read: 1
+Blank lines skipped: 0
+  Stuck: 0, On track: 0, Closed: 0, Merged: 0, Problem: 1
+Flagged for checking: 0
+Report: out/evidence/future_problem/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/future_problem/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/merge_loses_manager.csv --as-of 2026-12-01 --out out/evidence/merge_loses_manager
+WARNING: This export may be old: its newest status date is 2026-11-01, 30 days before 2026-12-01.
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 1, On track: 0, Closed: 0, Merged: 1, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/merge_loses_manager/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/merge_loses_manager/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/merge_two_managers.csv --as-of 2026-12-01 --out out/evidence/merge_two_managers
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 0, On track: 1, Closed: 0, Merged: 1, Problem: 0
+Flagged for checking: 1
+Report: out/evidence/merge_two_managers/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/merge_two_managers/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/merged_listed.csv --as-of 2026-12-01 --out out/evidence/merged_listed
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 0, On track: 1, Closed: 0, Merged: 1, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/merged_listed/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/placeholder_email.csv --as-of 2026-12-01 --out out/evidence/placeholder_email
+Rows read: 3
+Blank lines skipped: 0
+  Stuck: 2, On track: 1, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/placeholder_email/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/placeholder_email/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/shared_email.csv --as-of 2026-12-01 --out out/evidence/shared_email
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 0, On track: 1, Closed: 0, Merged: 1, Problem: 0
+Flagged for checking: 1
+Report: out/evidence/shared_email/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/shared_email/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/stray_quote_last_column.csv --as-of 2026-12-01 --out out/evidence/stray_quote_last_column
+WARNING: unclosed quote or broken row on line(s) 2, 3
+Rows read: 2
+Blank lines skipped: 0
+  Stuck: 1, On track: 1, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/stray_quote_last_column/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/stray_quote_last_column/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/stray_quote_name.csv --as-of 2026-12-01 --out out/evidence/stray_quote_name
+WARNING: unclosed quote or broken row on line(s) 3, 4, 5
+Rows read: 4
+Blank lines skipped: 0
+  Stuck: 0, On track: 3, Closed: 0, Merged: 0, Problem: 1
+Flagged for checking: 0
+Report: out/evidence/stray_quote_name/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/stuck_details.csv --as-of 2026-12-01 --out out/evidence/stuck_details
+WARNING: This export may be old: its newest status date is 2026-11-01, 30 days before 2026-12-01.
+Rows read: 1
+Blank lines skipped: 0
+  Stuck: 1, On track: 0, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/stuck_details/2026-12-01/report.html
+Draft for Mo Reyes: out/evidence/stuck_details/2026-12-01/Mo Reyes.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/title_line.csv --as-of 2026-12-01 --out out/evidence/title_line
+Rows read: 1
+Blank lines skipped: 0
+  Stuck: 0, On track: 1, Closed: 0, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/title_line/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/review/unquoted_comma.csv --as-of 2026-12-01 --out out/evidence/unquoted_comma
+Rows read: 1
+Blank lines skipped: 0
+  Stuck: 0, On track: 0, Closed: 0, Merged: 0, Problem: 1
+Flagged for checking: 0
+Report: out/evidence/unquoted_comma/2026-12-01/report.html
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/semicolon.csv --as-of 2026-12-01 --out out/evidence/semicolon
+Rows read: 6
+Blank lines skipped: 0
+  Stuck: 3, On track: 2, Closed: 1, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/semicolon/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/semicolon/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/semicolon/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/statuses.csv --as-of 2026-12-01 --out out/evidence/statuses
+WARNING: This export may be old: its newest status date is 2026-11-01, 30 days before 2026-12-01.
+Rows read: 10
+Blank lines skipped: 0
+  Stuck: 0, On track: 1, Closed: 3, Merged: 0, Problem: 6
+Flagged for checking: 0
+Report: out/evidence/statuses/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/statuses/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/statuses/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
+
+======================================================================
+$ python3 stuck_candidates.py tests/data/unreadable_dates.csv --as-of 2026-12-01 --out out/evidence/unreadable_dates
+Rows read: 7
+Blank lines skipped: 0
+  Stuck: 6, On track: 0, Closed: 1, Merged: 0, Problem: 0
+Flagged for checking: 0
+Report: out/evidence/unreadable_dates/2026-12-01/report.html
+Draft for Dana Wu: out/evidence/unreadable_dates/2026-12-01/Dana Wu.eml  (no email address in config.ini)
+Draft for Mike Torres: out/evidence/unreadable_dates/2026-12-01/Mike Torres.eml  (no email address in config.ini)
+exit 0, 0.05 s
