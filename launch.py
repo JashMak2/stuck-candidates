@@ -48,17 +48,18 @@ def advice(error):
     text = str(error)
     if isinstance(error, config.ConfigError):
         return ("There is a mistake in the settings file, config.ini. Undo your last change to it "
-                "and save, or ask whoever set this up.")
+                "and save, or ask your help contact (named in README.md).")
     if "Excel (.xlsx)" in text:
         return "Open the file in Excel, choose File > Save As, pick CSV UTF-8, and use the new file."
     if "is empty" in text:
-        return "The export did not work. Download it again from your applicant system."
+        return "Download it again from your applicant system."
     if "Missing column" in text or "appears twice" in text:
         return ("This does not look like the applicant export, or a column was renamed. Export it "
-                "again. If it still happens, send this message to whoever set this up.")
+                "again. If it still happens, send this message to your help contact (named in README.md).")
     if "Cannot open" in text:
         return "Check the file is still there. If it is open in Excel, close it and try again."
-    return "Download the export again. If it still happens, send this message to whoever set this up."
+    return ("Download the export again. If it still happens, send this message to your help contact "
+            "(named in README.md).")
 
 
 def summary(result, page, written):
@@ -71,6 +72,14 @@ def summary(result, page, written):
     lines += [
         "Rows read:          %d" % result.rows_read,
         "Stuck:              %d" % counts[rules.STUCK],
+    ]
+    nobody = sum(len(m.stuck) for m in result.managers if m.name == rules.UNASSIGNED)
+    if nobody:
+        lines.append("  1 has no hiring manager. It is only in the report, follow it up yourself."
+                     if nobody == 1 else
+                     "  %d have no hiring manager. They are only in the report, follow them up yourself."
+                     % nobody)
+    lines += [
         "Records to check:   %d" % len(result.flagged),
         "Problem rows:       %d" % counts[rules.PROBLEM],
         "",
@@ -109,7 +118,7 @@ def main(argv, out=HERE / "out", choose=choose_file, show=open_folder):
         return 1
     except Exception:
         print("\nIT DID NOT WORK because of an unexpected problem.\n\nWhat to do: take a photo of "
-              "this window and send it to whoever set this up.\n")
+              "this window and send it to your help contact (named in README.md).\n")
         traceback.print_exc()
         return 1
     print(summary(result, page, written))

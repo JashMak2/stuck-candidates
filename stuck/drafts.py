@@ -42,7 +42,11 @@ def _first_name(name):
 
 
 def _summary(manager):
-    text = "%d stuck, %d to check." % (len(manager.stuck), len(manager.flagged) + len(manager.please_check))
+    checks = len(manager.flagged)
+    text = "%d stuck, %d record%s to check" % (len(manager.stuck), checks, "" if checks == 1 else "s")
+    if manager.please_check:
+        text += ", %d with a status or date to check" % len(manager.please_check)
+    text += "."
     timed = [e for e in manager.stuck if e.days is not None]
     if timed:
         longest = max(timed, key=lambda e: e.days)
@@ -67,6 +71,9 @@ def body(manager, as_of, warnings):
     if manager.flagged:
         lines += ["RECORDS TO CHECK (%d)" % len(manager.flagged), ""]
         for entry in manager.flagged:
+            if report.listed_under(entry):
+                lines += ["- %s: see %s" % (report.who(entry.row), report.listed_under(entry).upper()), ""]
+                continue
             lines += _block(entry, [
                 "Status used: %s, status date %s" % (entry.row.status, report.date_text(entry.row)),
                 "Next: Confirm which entry is right and correct the records" if entry.record.flags
@@ -95,7 +102,9 @@ def write(result, as_of, cfg, folder):
         address = cfg.emails.get(group)
         if address:
             message["To"] = address
-        count = len(manager.stuck) + len(manager.flagged) + len(manager.please_check)
+        # People, not listings: a flagged record that is also stuck counts once.
+        count = len(manager.stuck) + len(manager.please_check) + sum(
+            1 for e in manager.flagged if not report.listed_under(e))
         message["Subject"] = "Candidates needing action (%d), as of %s" % (count, dates.show(as_of))
         message["X-Unsent"] = "1"  # opens as an editable draft where supported
         message.set_content(body(manager, as_of, result.warnings), charset="utf-8")

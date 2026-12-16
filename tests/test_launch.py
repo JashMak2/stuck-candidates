@@ -45,8 +45,17 @@ class LaunchTest(unittest.TestCase):
                 self.assertIn(expected, text)
                 self.assertNotIn("Traceback", text)
 
+    def test_says_who_has_no_manager(self):
+        _, text, _ = self.run_launcher([str(ROOT / "sample_export.csv")])
+        self.assertRegex(text, r"\n  \d+ have no hiring manager. They are only in the report")
+
+    def test_empty_file_is_reported_once_by_name(self):
+        _, text, _ = self.run_launcher([str(ROOT / "tests" / "data" / "empty.csv")])
+        self.assertEqual(text.count("is empty"), 1)
+        self.assertNotIn(str(ROOT), text)
+
     def test_windows_launcher_has_windows_line_endings(self):
-        data = (ROOT / "run_windows.bat").read_bytes()
+        data = (ROOT / "Windows - drag CSV here.bat").read_bytes()
         self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
 
 

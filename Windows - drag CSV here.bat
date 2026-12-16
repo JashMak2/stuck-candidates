@@ -23,7 +23,7 @@ goto finish
 :notextracted
 echo IT DID NOT WORK: the rest of the tool is missing.
 echo What to do: if you opened this from a zip file, right-click the zip, choose Extract All,
-echo then use run_windows.bat in the extracted folder.
+echo then use "Windows - drag CSV here" in the extracted folder.
 
 :finish
 echo.

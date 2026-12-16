@@ -11,6 +11,7 @@ test_reordered_extra_columns (tests.test_files.FilesTest.test_reordered_extra_co
 test_semicolon (tests.test_files.FilesTest.test_semicolon) ... ok
 test_statuses (tests.test_files.FilesTest.test_statuses) ... ok
 test_unreadable_dates (tests.test_files.FilesTest.test_unreadable_dates) ... ok
+test_a_stuck_flagged_record_is_counted_everywhere (tests.test_followups.CountsAgreeTest.test_a_stuck_flagged_record_is_counted_everywhere) ... ok
 test_last_updated_warns (tests.test_followups.DateColumnTest.test_last_updated_warns) ... ok
 test_status_date_is_preferred_and_silent (tests.test_followups.DateColumnTest.test_status_date_is_preferred_and_silent) ... ok
 test_greeting_summary_and_date_style (tests.test_followups.DraftTest.test_greeting_summary_and_date_style) ... ok
@@ -25,8 +26,10 @@ test_spare_empty_cell_with_blank_date_is_read (tests.test_followups.ShapeTest.te
 test_different_names_are_never_merged (tests.test_followups.SharedEmailTest.test_different_names_are_never_merged) ... ok
 test_many_names_are_summarised (tests.test_followups.SharedEmailTest.test_many_names_are_summarised) ... ok
 test_dragged_file (tests.test_launch.LaunchTest.test_dragged_file) ... ok
+test_empty_file_is_reported_once_by_name (tests.test_launch.LaunchTest.test_empty_file_is_reported_once_by_name) ... ok
 test_errors_say_what_to_do (tests.test_launch.LaunchTest.test_errors_say_what_to_do) ... ok
 test_picked_file (tests.test_launch.LaunchTest.test_picked_file) ... ok
+test_says_who_has_no_manager (tests.test_launch.LaunchTest.test_says_who_has_no_manager) ... ok
 test_windows_launcher_has_windows_line_endings (tests.test_launch.LaunchTest.test_windows_launcher_has_windows_line_endings) ... ok
 test_quote_that_never_closes_is_flagged_and_eats_nothing (tests.test_multiline.MultilineTest.test_quote_that_never_closes_is_flagged_and_eats_nothing) ... ok
 test_stray_quote_closed_by_a_later_quoted_field_is_flagged (tests.test_multiline.MultilineTest.test_stray_quote_closed_by_a_later_quoted_field_is_flagged) ... ok
@@ -62,6 +65,6 @@ test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.tes
 test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
 
 ----------------------------------------------------------------------
-Ran 62 tests in 2.103s
+Ran 65 tests in 2.075s
 
 OK

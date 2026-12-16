@@ -4,7 +4,7 @@ cd "$(dirname "$0")" || exit 1
 
 if [ ! -f launch.py ]; then
     echo "IT DID NOT WORK: the rest of the tool is missing."
-    echo "What to do: unzip the whole folder, then use run_mac.command inside it."
+    echo "What to do: unzip the whole folder, then use the Mac file inside it."
 elif python3 -c 'import sys; sys.exit(sys.version_info < (3, 8))' >/dev/null 2>&1; then
     python3 launch.py "$@"
 else

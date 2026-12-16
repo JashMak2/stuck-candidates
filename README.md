@@ -9,14 +9,16 @@ draft for each hiring manager. **It never sends anything.** You check each draft
 1. **Get the export as a CSV file.** Download it from your applicant system. If you only have it
    open in Excel, choose **File > Save As** and pick **CSV UTF-8**.
 2. **Start the tool.**
-   - **Windows:** drag the CSV file onto **run_windows.bat**. You can also double-click it and pick
-     the file.
-   - **Mac:** double-click **run_mac.command** and pick the file.
+   - **Windows:** drag the CSV file onto **Windows - drag CSV here**. You can also double-click it
+     and pick the file.
+   - **Mac:** double-click **Mac - drag CSV here** and pick the file. Despite its name, dragging
+     onto it does not work on a Mac.
 3. **Read the window.** It says what it found, then opens the results folder.
    Press any key to close it.
 4. **Open report.html** in the results folder.
 5. **Send the drafts.** Open each file ending in `.eml`, check it, and send it. If it will not let
-   you edit or send, choose **Forward** and remove "FW:" from the subject.
+   you edit or send, choose **Forward**, **type the manager's email address in To**, and remove "FW:" from the
+   subject.
 
 ## Where the results are
 In the **out** folder, inside the tool's folder. Each run makes a new folder named with the date,
@@ -28,28 +30,37 @@ The results contain applicant names and emails. Delete old folders when you no l
 ## What the words mean
 | Word | Meaning |
 |---|---|
+| **Rows read** | Lines of applicant data found in the file. |
 | **Stuck** | Waiting longer than allowed, or has no readable date. |
+| **On track** | Still in progress and not waiting too long yet. |
+| **Closed** | Rejected, hired or withdrawn. Nothing to do. |
 | **Unassigned** | The export names no hiring manager, so no draft is made. Follow these up yourself. |
-| **Records to check** | The export disagrees with itself, or people with different names share an email. |
+| **Records to check** | The export disagrees with itself, or people with different names share an email. These may also be Stuck. |
 | **Merged** | The same person and job appeared more than once, and was counted as one. |
 | **Problem** | A line that could not be judged, such as a blank or unfamiliar status. Fix it in your applicant system. |
 
 ## If something goes wrong
+Your **help contact** is named at the top of the setup section below.
+
 | Message you see | What to do |
 |---|---|
 | "Excel (.xlsx) file, not a CSV" | In Excel, File > Save As > CSV UTF-8. Use the new file. |
 | "is empty: there is no header row" | Download the export again. |
-| "Missing column(s)" | Check you picked the applicant export. If you did, ask whoever set this up. |
+| "Missing column(s)" | Check you picked the applicant export. If you did, ask your help contact. |
 | "No file was chosen" | Start again and pick the file. |
 | "Please use one file at a time" | Drag only one file. |
-| "mistake in the settings file" | Undo your last change to config.ini and save, or ask whoever set this up. |
-| "Python is not installed" | Ask whoever set this up, or whoever manages your computer. |
+| "mistake in the settings file" | Undo your last change to config.ini and save, or ask your help contact. |
+| "Python is not installed" | Ask your help contact, or whoever manages your computer. |
 | "the rest of the tool is missing" | Unzip the whole folder first (Windows: right-click, Extract All). |
 | "export may be old" | Check you picked this week's file. |
-| "file may use day/month" | Ask whoever set this up before sending: days could be wrong. |
+| "file may use day/month" | Ask your help contact before sending: days could be wrong. |
+| "unexpected problem" | Take a photo of the window and send it to your help contact. |
+| "close the CSV file and any open results" | Close the file in Excel and any open report or draft, then try again. If it still happens, move the tool's folder into Documents. |
 | The computer blocks the file from opening | Ask whoever manages your computer. |
 
 # For whoever sets it up
+
+**Help contact: ____** (fill this in when you set it up)
 
 **Tested on a Mac only. Windows and Outlook are untested.** Try one full run and one draft on the
 office manager's computer before relying on it.

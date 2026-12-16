@@ -33,7 +33,7 @@ class ManagerList:
     def __init__(self, name):
         self.name = name
         self.stuck = []
-        self.flagged = []       # flagged, but not already listed as stuck or please check
+        self.flagged = []       # every flagged record, including stuck and please check ones
         self.please_check = []
         self.counts = dict.fromkeys(CATEGORIES, 0)
 
@@ -117,9 +117,8 @@ def evaluate(records, export, as_of, cfg):
             manager.stuck.append(entry)
         elif entry.please_check:
             manager.please_check.append(entry)
-        elif record.flagged:
-            manager.flagged.append(entry)
         if record.flagged:
+            manager.flagged.append(entry)
             result.flagged.append(entry)
         if entry.category == PROBLEM:
             result.problems.append(entry)

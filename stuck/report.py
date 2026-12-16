@@ -70,6 +70,13 @@ def _candidate(entry):
     return '<b>%s</b><div class="note">%s</div>%s' % (escape(who(entry.row)), escape(email), extra)
 
 
+def listed_under(entry):
+    """The other section that already shows this entry in full, if any."""
+    if entry.category == rules.STUCK:
+        return "Stuck"
+    return "Please check" if entry.please_check else None
+
+
 def _manager_section(manager):
     parts = ["<h2>%s</h2>" % escape(manager.name)]
     if not manager.needs_attention:
@@ -85,7 +92,8 @@ def _manager_section(manager):
     if manager.flagged:
         parts.append("<h3>Records to check (%d)</h3>" % len(manager.flagged))
         parts.append(_table(("Candidate", "Status kept"),
-                            [(_candidate(e), escape(e.row.status)) for e in manager.flagged]))
+                            [("<b>%s</b>: see %s" % (escape(who(e.row)), listed_under(e)) if listed_under(e)
+                              else _candidate(e), escape(e.row.status)) for e in manager.flagged]))
     if manager.please_check:
         parts.append("<h3>Please check (%d)</h3>" % len(manager.please_check))
         parts.append(_table(("Candidate", "Status as written", "Status date", "Problem", "Next action"),
@@ -119,13 +127,13 @@ def render(result, as_of, source_name):
                      % ", ".join(map(str, result.broken_lines)))
 
     parts.append("<h2>Summary</h2>")
-    names = ("Manager",) + rules.CATEGORIES + ("Rows",)
+    names = ("Manager",) + rules.CATEGORIES + ("Rows", "Records to check")
 
     def line(label, counts):
         return (label,) + tuple(str(counts[c]) for c in rules.CATEGORIES) + (str(sum(counts.values())),)
 
-    summary = [line(escape(m.name), m.counts) for m in result.managers]
-    summary.append(line("<b>Total</b>", result.counts))
+    summary = [line(escape(m.name), m.counts) + (str(len(m.flagged)),) for m in result.managers]
+    summary.append(line("<b>Total</b>", result.counts) + (str(len(result.flagged)),))
     parts.append(_table(names, summary))
     parts.append("<p>Rows read: %d. Blank lines skipped: %d.</p>" % (result.rows_read, result.blank_lines))
 

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from stuck import config, drafts, reader, records, rules
+from stuck import config, drafts, reader, records, report, rules
 
 ROOT = Path(__file__).resolve().parent.parent
 AS_OF = datetime.date(2026, 12, 1)
@@ -99,9 +99,25 @@ class DraftTest(unittest.TestCase):
     def test_greeting_summary_and_date_style(self):
         _, _, result = run(HEADER, "Kai Brown,k@x.com,Cook,Mike Torres,Offer Sent,2026-11-11,5")
         text = drafts.body(result.managers[0], AS_OF, result.warnings)
-        self.assertTrue(text.startswith("Hi Mike,\n\n1 stuck, 0 to check. Longest wait: 20 days (Kai Brown)."))
+        self.assertTrue(text.startswith("Hi Mike,\n\n1 stuck, 0 records to check. Longest wait: 20 days (Kai Brown)."))
         self.assertIn("as of 1 Dec 2026.", text)
         self.assertNotRegex(text, r"\d{4}-\d\d-\d\d")
+
+
+class CountsAgreeTest(unittest.TestCase):
+    def test_a_stuck_flagged_record_is_counted_everywhere(self):
+        _, _, result = run(HEADER,
+                           "Ann,ann@x.com,Cook,Mo,Offer Sent,2026-11-01,",
+                           "Ann,ann@x.com,Cook,Mo,New candidate,2026-11-10,")
+        mo = result.managers[0]
+        self.assertEqual((len(mo.stuck), len(mo.flagged), len(result.flagged)), (1, 1, 1))
+        text = drafts.body(mo, AS_OF, result.warnings)
+        self.assertIn("1 stuck, 1 record to check.", text)
+        self.assertIn("RECORDS TO CHECK (1)", text)
+        self.assertIn("- Ann, Cook: see STUCK", text)
+        page = report.render(result, AS_OF, "export.csv")
+        self.assertIn("<h3>Records to check (1)</h3>", page)
+        self.assertIn("Flagged: records to check (1)", page)
 
 
 class DateColumnTest(unittest.TestCase):

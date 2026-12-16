@@ -2,6 +2,7 @@
 import codecs
 import csv
 import io
+import os
 import re
 
 from . import dates
@@ -172,15 +173,15 @@ def read(path, slash_dates="mdy", statuses=(), placeholders=()):
         with open(path, "rb") as handle:
             data = handle.read()
     except OSError as error:
-        raise ReadError("Cannot open %s: %s" % (path, error.strerror))
+        raise ReadError("Cannot open %s: %s" % (os.path.basename(path), error.strerror))
     if data.startswith(b"PK"):
         raise ReadError("%s is an Excel (.xlsx) file, not a CSV. In Excel choose "
-                        "File > Save As, pick CSV, and run this on the saved file." % path)
+                        "File > Save As, pick CSV, and run this on the saved file." % os.path.basename(path))
 
     text = _decode(data).replace("\x00", "")
     lines = list(io.StringIO(text, newline=""))
     if not any(line.strip(' ,;\t\r\n"') for line in lines):
-        raise ReadError("%s is empty: there is no header row. Export it again." % path)
+        raise ReadError("%s is empty: there is no header row." % os.path.basename(path))
 
     csv.field_size_limit(10 * 1024 * 1024)
     delimiter, columns, header, used = _find_header(lines)
@@ -217,5 +218,5 @@ def read(path, slash_dates="mdy", statuses=(), placeholders=()):
                      columns, header, statuses, slash_dates, placeholders)
     except csv.Error as error:
         raise ReadError("%s is not a readable CSV (line %d: %s)"
-                        % (path, used + reader.line_num, error))
+                        % (os.path.basename(path), used + reader.line_num, error))
     return export
