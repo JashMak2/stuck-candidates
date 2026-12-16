@@ -24,8 +24,6 @@ def date_text(row):
 def _entry_text(row, record, line_numbers):
     parts = ["%s (%s)" % (row.status or "blank status", date_text(row))]
     rows = [record.row] + record.merged
-    if len({key(r.name) for r in rows if r.name}) > 1:
-        parts.append("name %s" % (row.name or "blank"))
     if len({key(r.manager) for r in rows if r.manager}) > 1:
         parts.append("manager %s" % (row.manager or "blank"))
     text = ", ".join(parts)
@@ -46,6 +44,9 @@ def notes(entry, line_numbers=False):
         else:
             text += " Status used: %s." % (record.row.status or "blank")
         out.append(text)
+    if record.shares:
+        more = " and %d others" % record.shares_more if record.shares_more else ""
+        out.append("CHECK: shares an email with %s%s." % (", ".join(record.shares), more))
     if record.other_jobs:
         out.append("Also applied for: " +
                    ", ".join("%s (%s)" % pair for pair in record.other_jobs))
@@ -82,7 +83,7 @@ def _manager_section(manager):
               "unknown" if e.days is None else str(e.days), str(e.limit), escape(e.action))
              for e in manager.stuck]))
     if manager.flagged:
-        parts.append("<h3>Conflicting records (%d)</h3>" % len(manager.flagged))
+        parts.append("<h3>Records to check (%d)</h3>" % len(manager.flagged))
         parts.append(_table(("Candidate", "Status kept"),
                             [(_candidate(e), escape(e.row.status)) for e in manager.flagged]))
     if manager.please_check:
@@ -104,7 +105,7 @@ def render(result, as_of, source_name):
     parts = ['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
              "<title>Stuck candidates %s</title><style>%s</style></head><body>" % (as_of.isoformat(), STYLE),
              "<h1>Stuck candidates as of %s</h1><p>From %s</p>" % (as_of.isoformat(), escape(source_name))]
-    parts += ['<p class="warning">%s</p>' % escape(w) for w in result.warnings]
+    parts += ['<p class="warning">%s</p>' % escape(w) for w in result.notices + result.warnings]
     if result.broken_lines:
         parts.append('<p class="warning">Unclosed quote or broken row on line(s) %s. '
                      "Check these lines in the export.</p>"
@@ -123,7 +124,7 @@ def render(result, as_of, source_name):
 
     parts += [_manager_section(m) for m in result.managers]
 
-    parts.append("<h2>Flagged: conflicting records (%d)</h2>" % len(result.flagged))
+    parts.append("<h2>Flagged: records to check (%d)</h2>" % len(result.flagged))
     if result.flagged:
         parts.append(_table(("Candidate", "Manager"),
                             [(_candidate(e), escape(e.record.manager or rules.UNASSIGNED))

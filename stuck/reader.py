@@ -2,8 +2,12 @@
 import codecs
 import csv
 import io
+import re
 
 from . import dates
+from .config import EMAIL, key
+
+_EMAIL_IN_TEXT = re.compile(r"[^@\s,;\"]+@[^@\s,;\"]+\.\w+")
 
 # field -> (name shown in errors, accepted headers, preferred first)
 COLUMNS = {
@@ -40,6 +44,7 @@ class Export:
     def __init__(self):
         self.rows = []
         self.blank_lines = 0
+        self.date_header = ""  # the column used as Status Date, as titled
         self.broken_lines = []  # lines with an unclosed quote, or part of a broken row
 
 
@@ -110,32 +115,54 @@ def _quotes_close(lines, delimiter):
     return True
 
 
-def _shape_problem(cells, header):
-    """Why the cell count is wrong for this header, or None."""
-    needed = len(header)
-    while needed and not header[needed - 1].strip():
-        needed -= 1
-    if len(cells) < needed:
-        return "Malformed row: too few cells (%d of %d)" % (len(cells), needed)
-    if any(cell.strip() for cell in cells[len(header):]):
-        return "Malformed row: too many cells, possibly an unquoted comma"
+def _named(header):
+    """Number of header columns, ignoring untitled ones at the end."""
+    count = len(header)
+    while count and not header[count - 1].strip():
+        count -= 1
+    return count
+
+
+def _shape_problem(cells, header, columns, statuses, slash_dates):
+    """Why this line cannot be trusted as a candidate, or None."""
+    if len(cells) <= max(columns.values()):
+        return "Malformed row: too few cells, a required column is missing"
+
+    def cell(field):
+        return _clean(cells[columns[field]])
+
+    email, date = cell("email"), cell("date")
+    good_email = bool(EMAIL.match(email))
+    shifted = "Malformed row: the columns look shifted, possibly an unquoted comma"
+    # Signs of a shift whatever the cell count: an email or a status in the wrong column.
+    if email and not good_email and EMAIL.match(cell("job")):
+        return shifted
+    if key(date) in statuses:
+        return shifted
+    extra = cells[_named(header):]
+    if extra:
+        spare = not any(c.strip() for c in extra)  # only empty cells left over
+        bad_email = not good_email and (email or not spare)
+        bad_date = not dates.parse(date, slash_dates) and (date or not spare)
+        if bad_email or bad_date:
+            return "Malformed row: too many cells, possibly an unquoted comma"
     return None
 
 
-def _add(export, line, cells, raw, columns, header, slash_dates):
+def _add(export, line, cells, raw, columns, header, statuses, slash_dates):
     if not any(cell.strip() for cell in cells):
         export.blank_lines += 1
         return
-    problem = _shape_problem(cells, header)
+    problem = _shape_problem(cells, header, columns, statuses, slash_dates)
     if problem:
         export.rows.append(Row(line, problem=problem, raw=_clean(raw)))
         return
-    values = {field: _clean(cells[i]) if i < len(cells) else "" for field, i in columns.items()}
+    values = {field: _clean(cells[i]) for field, i in columns.items()}
     export.rows.append(Row(line, date=dates.parse(values["date"], slash_dates), raw=_clean(raw),
                            date_text=values.pop("date"), **values))
 
 
-def read(path, slash_dates="mdy"):
+def read(path, slash_dates="mdy", statuses=()):
     """Read the export. Every non-blank line after the header ends up in a Row."""
     try:
         with open(path, "rb") as handle:
@@ -154,6 +181,7 @@ def read(path, slash_dates="mdy"):
     csv.field_size_limit(10 * 1024 * 1024)
     delimiter, columns, header, used = _find_header(lines)
     export = Export()
+    export.date_header = _clean(header[columns["date"]])
     body = lines[used:]
     reader = csv.reader(body, delimiter=delimiter)
     done = 0
@@ -162,11 +190,18 @@ def read(path, slash_dates="mdy"):
             start, done = done, reader.line_num
             chunk = body[start:done]
             closed = _quotes_close(chunk, delimiter)
+            first = used + start + 1
             # A properly closed field may contain line breaks, such as a notes column.
-            if done - start == 1 or (closed and not _shape_problem(cells, header)):
+            # A short record with an email on a later line has probably swallowed a row.
+            whole = done - start == 1 or (
+                closed
+                and not _shape_problem(cells, header, columns, statuses, slash_dates)
+                and (len(cells) >= _named(header)
+                     or not any(_EMAIL_IN_TEXT.search(line) for line in chunk[1:])))
+            if whole:
                 if not closed:
-                    export.broken_lines.append(used + start + 1)
-                _add(export, used + start + 1, cells, "".join(chunk), columns, header, slash_dates)
+                    export.broken_lines.append(first)
+                _add(export, first, cells, "".join(chunk), columns, header, statuses, slash_dates)
                 continue
             # Otherwise read each line on its own, so one bad quote cannot swallow
             # the candidates after it.
@@ -175,7 +210,7 @@ def read(path, slash_dates="mdy"):
                 if body[offset].strip():
                     export.broken_lines.append(line)
                 _add(export, line, _parse_line(body[offset], delimiter), body[offset],
-                     columns, header, slash_dates)
+                     columns, header, statuses, slash_dates)
     except csv.Error as error:
         raise ReadError("%s is not a readable CSV (line %d: %s)"
                         % (path, used + reader.line_num, error))

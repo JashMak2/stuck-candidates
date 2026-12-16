@@ -52,6 +52,7 @@ class Result:
         self.merged = []        # (merged row, row it was merged into)
         self.blank_lines = 0
         self.broken_lines = []
+        self.notices = []       # about the file itself; not put in emails
         self.warnings = []
 
 
@@ -116,9 +117,9 @@ def evaluate(records, export, as_of, cfg):
             manager.stuck.append(entry)
         elif entry.please_check:
             manager.please_check.append(entry)
-        elif record.flags:
+        elif record.flagged:
             manager.flagged.append(entry)
-        if record.flags:
+        if record.flagged:
             result.flagged.append(entry)
         if entry.category == PROBLEM:
             result.problems.append(entry)
@@ -133,6 +134,9 @@ def evaluate(records, export, as_of, cfg):
         raise RuntimeError("Row counts do not add up: %s for %d rows" % (result.counts, result.rows_read))
 
     result.warnings = _warnings(rows, as_of, cfg)
+    if key(export.date_header.replace("_", " ")) == "last updated":
+        result.notices.append("Using the 'Last Updated' column instead of 'Status Date'. It may reset "
+                              "on any edit, so days stuck can be too low.")
     return result
 
 

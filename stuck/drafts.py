@@ -43,11 +43,12 @@ def body(manager, as_of, warnings):
                 "Why: " + entry.why,
                 "Next: " + entry.action])
     if manager.flagged:
-        lines += ["CONFLICTING RECORDS (%d)" % len(manager.flagged), ""]
+        lines += ["RECORDS TO CHECK (%d)" % len(manager.flagged), ""]
         for entry in manager.flagged:
             lines += _block(entry, [
                 "Status used: %s, status date %s" % (entry.row.status, report.date_text(entry.row)),
-                "Next: Confirm which entry is right and correct the records"])
+                "Next: Confirm which entry is right and correct the records" if entry.record.flags
+                else "Next: Confirm this candidate's email address"])
     if manager.please_check:
         lines += ["PLEASE CHECK (%d)" % len(manager.please_check), ""]
         for entry in manager.please_check:

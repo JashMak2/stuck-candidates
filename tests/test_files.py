@@ -18,6 +18,12 @@ TIME_LIMIT = 30  # seconds
 COUNTS = ("Stuck", "On track", "Closed", "Merged", "Problem")
 
 
+def setUpModule():
+    """large.csv is generated, not kept in git."""
+    subprocess.run([sys.executable, str(ROOT / "tests" / "make_large.py")], check=True,
+                   capture_output=True, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
+
+
 def readme_table():
     """{file name: [rows, stuck, on track, closed, merged, problem]} from the Summary table."""
     text = (DATA / "README.md").read_text(encoding="utf-8")

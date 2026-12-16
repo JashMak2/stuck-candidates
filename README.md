@@ -59,6 +59,30 @@ Edit `config.ini`:
 - `future_interview_days`: how far ahead an Interview Scheduled date may be.
 - `slash_dates`: `mdy` if `11/12/2026` means November 12, `dmy` if it means 11 December.
 
+## Columns
+Column order does not matter, capitals do not matter, and other columns are ignored. The header
+row must start in the first 5 lines.
+
+| Needed | Accepted column names |
+|---|---|
+| Name | `Candidate Name`, `Name`, `Candidate` |
+| Email | `Email` |
+| Job | `Job Title` |
+| Manager | `Hiring Manager`, `Manager` |
+| Status | `Status`, `Stage` |
+| Date | `Status Date`, `Last Updated` |
+
+If both names for a column are present, the first one listed is used. `Last Updated` gives a
+warning, because it may reset on any edit and make days stuck too low.
+
+## Known limits
+- **Two matching quote typos.** If a note starts with a stray quote and a later row's note ends
+  with one, it looks exactly like a valid multi-line note. The rows between are absorbed into it
+  with no warning. Compare "Rows read" with the row count in your applicant system.
+- **A value missing from the middle of a row** (not left empty, but with its comma gone) can shift
+  later columns without being noticed.
+- **A shared placeholder email** (such as `noemail@noemail.com`) flags everyone who uses it.
+
 ## Sample run
 `python3 stuck_candidates.py sample_export.csv --as-of 2026-12-01`
 should match `tests/expected_sample.md`.

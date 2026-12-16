@@ -13,6 +13,12 @@ class Record:
         self.flags = list(flags)
         self.manager = row.manager if manager is None else manager
         self.other_jobs = []  # (job title, status) pairs
+        self.shares = []      # up to 3 other names using this email
+        self.shares_more = 0  # how many names beyond those
+
+    @property
+    def flagged(self):
+        return bool(self.flags or self.shares)
 
 
 def _has_email(row):
@@ -23,13 +29,14 @@ def merge(rows, as_of, cfg):
     groups = {}
     for row in rows:
         if not row.problem and _has_email(row) and row.job:
-            group = (key(row.email), key(row.job))
+            group = (key(row.email), key(row.job), key(row.name))
         else:
             group = ("", row.line)  # never merged
         groups.setdefault(group, []).append(row)
 
     records = [_pick(group, as_of, cfg) for group in groups.values()]
     _note_other_jobs(records)
+    _note_shared_emails(records)
     return records
 
 
@@ -71,8 +78,6 @@ def _pick(group, as_of, cfg):
             kept = max(group, key=lambda row: (cfg.stage(row.status),) + newest(row))
         flags.append("The entries disagree and it is not clear which is newest")
 
-    if len({key(row.name) for row in group if row.name}) > 1:
-        flags.append("The entries have different names")
     if len({key(row.manager) for row in group if row.manager}) > 1:
         flags.append("The entries list different hiring managers")
 
@@ -85,13 +90,32 @@ def _pick(group, as_of, cfg):
 
 
 def _note_other_jobs(records):
-    by_email = {}
+    by_person = {}
     for record in records:
         if _has_email(record.row) and record.row.job:
-            by_email.setdefault(key(record.row.email), []).append(record)
-    for applications in by_email.values():
+            person = (key(record.row.email), key(record.row.name))
+            by_person.setdefault(person, []).append(record)
+    for applications in by_person.values():
         if len(applications) < 2:
             continue
         for record in applications:
             record.other_jobs = [(other.row.job, other.row.status or "no status")
                                  for other in applications if other is not record]
+
+
+def _note_shared_emails(records):
+    by_email = {}
+    for record in records:
+        if _has_email(record.row):
+            by_email.setdefault(key(record.row.email), []).append(record)
+    for sharing in by_email.values():
+        names = {}
+        for record in sharing:
+            names.setdefault(key(record.row.name), record.row.name or "a row with no name")
+        if len(names) < 2:
+            continue
+        first = list(names)[:4]
+        for record in sharing:
+            own = key(record.row.name)
+            record.shares = [names[n] for n in first if n != own][:3]
+            record.shares_more = len(names) - 1 - len(record.shares)

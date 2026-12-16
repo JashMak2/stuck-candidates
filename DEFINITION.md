@@ -23,29 +23,31 @@ All limits and the list of closed statuses are in one config file.
 - If the newest status date in the file is more than 14 days before the as-of date, print a warning (also shown in the report). The as-of date is never taken from the file.
 
 ## Dates
+- The column is `Status Date`, or `Last Updated` with a warning that it may reset on any edit.
 - Accepted: `2026-11-10`, `2026/11/10`, `12 Nov 2026`, `12-Nov-2026`, `Nov 12 2026`, `11/12/2026`, `11/12/26`, `11-12-2026`. Any time of day is dropped.
 - Numeric dates that start with month or day are read as month/day (configurable). If any is impossible that way (like `25/11`), warn that the file may use day/month.
 - Open status with a blank or unreadable date: **stuck, days unknown**, listed in the manager's email.
 - Future date: on track for Interview Scheduled up to 60 days ahead (configurable). Further ahead, or any other open status, is a problem and goes in the manager's "Please check".
 
 ## Duplicates and conflicts
-- Match on email + job title, ignoring case and surrounding spaces. Only a real-looking email (`name@domain.tld`) can match; blank, `n/a` and the like never merge. Rows with no job title are never merged.
+- Match on email + job title + name, ignoring case and extra spaces. **Different names are different people and are never merged**, including a blank name against a filled one. Only a real-looking email (`name@domain.tld`) can match; blank, `n/a` and the like never merge. Rows with no job title are never merged.
 - Keep the newest row. The others count as merged and are listed in the report. An impossible future date does not count as newest.
 - **Hiring manager:** between rows that are equally new, keep the one that names a manager. If the kept row has none, use the manager from the newest row that does. Status and date still come from the kept row.
 - Flag clearly, and show all the rows, when:
   - the newest row is an earlier stage than an older one (including a reopened closed status);
   - rows differ in status and the newest can't be determined (blank date or same date). The furthest stage is kept, with closed statuses counting as furthest;
-  - the rows have different names (they are still merged);
   - the rows name different hiring managers.
 - A blank or unknown status has no stage. Any status conflict involving one is flagged. If the newest row can't be determined, the blank or unknown row is kept so the manager checks it.
+- Candidates whose email is also used under another name are each listed with their own status and flagged "shares an email with X".
 - A flagged candidate is shown to the manager even if not over the limit.
-- Each entry notes any other jobs the same email applied for.
+- Each entry notes any other jobs the same name and email applied for.
 
 ## Reading the file
 - The header must start in the first 5 lines, so a title line above it is fine.
 - A file with no header is an error. A header with no rows means no candidates.
 - Blank lines, including lines that are only commas, are skipped and counted separately.
-- A line with too few or too many cells is a malformed row. A properly quoted and closed field may contain line breaks, such as a notes column. A row whose quote never closes is flagged. If a multi-line row has an unclosed quote or the wrong cell count, each of its lines is read on its own and listed in the report.
+- A row is malformed if a required column is missing, or if it has extra cells and the email does not look like an email or the date does not parse (empty spare cells with a blank email or date are accepted). It is also malformed if an email or a status is sitting in the wrong column. A missing optional cell is fine. No manager is taken from a malformed row.
+- A properly quoted and closed field may contain line breaks, such as a notes column. A row whose quote never closes is flagged. If a multi-line row has an unclosed quote or the wrong cell count, each of its lines is read on its own and listed in the report.
 
 ## Row accounting
 Every non-blank line after the header is counted exactly once, and the five counts add up to the rows read.

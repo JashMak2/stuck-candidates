@@ -44,7 +44,7 @@ def main(argv=None):
 
     try:
         cfg = config.load(args.config)
-        export = reader.read(args.csv, cfg.slash_dates)
+        export = reader.read(args.csv, cfg.slash_dates, set(cfg.limits) | cfg.closed)
         result = rules.evaluate(records.merge(export.rows, args.as_of, cfg), export, args.as_of, cfg)
         folder = _new_folder(Path(args.out), args.as_of.isoformat())
         page = folder / "report.html"
@@ -58,7 +58,7 @@ def main(argv=None):
         print("Error: could not write results: %s" % error, file=sys.stderr)
         return 1
 
-    for warning in result.warnings:
+    for warning in result.notices + result.warnings:
         print("WARNING: %s" % warning)
     if result.broken_lines:
         print("WARNING: unclosed quote or broken row on line(s) %s"
