@@ -4,6 +4,7 @@
 """
 import contextlib
 import io
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -57,6 +58,47 @@ class LaunchTest(unittest.TestCase):
     def test_windows_launcher_has_windows_line_endings(self):
         data = (ROOT / "Windows - drag CSV here.bat").read_bytes()
         self.assertEqual(data.count(b"\n"), data.count(b"\r\n"))
+
+    def test_cannot_open_advice_covers_onedrive_and_ampersand(self):
+        _, text, _ = self.run_launcher([str(ROOT / "tests" / "data" / "nope.csv")])
+        self.assertIn("Always keep on this device", text)
+        self.assertIn("&", text)
+
+
+class WindowsLauncherShapeTest(unittest.TestCase):
+    """The .bat cannot run on this Mac, so these only check it is built the safe way."""
+
+    def setUp(self):
+        raw = (ROOT / "Windows - drag CSV here.bat").read_bytes()
+        self.raw = raw
+        self.lines = raw.decode("ascii").split("\r\n")  # fails if there is any non-ASCII
+
+    def test_every_goto_has_its_label(self):
+        labels = {l[1:].strip().lower() for l in self.lines if l.startswith(":") and not l.startswith("::")}
+        targets = {w.lower() for l in self.lines for w in re.findall(r"goto (\w+)", l, re.I)}
+        self.assertTrue(targets)
+        self.assertEqual(targets - labels, set())
+
+    def test_no_parenthesised_blocks(self):
+        for line in self.lines:
+            if line.startswith("rem") or line.startswith("echo"):
+                continue
+            self.assertFalse(line.rstrip().endswith("("), line)
+            self.assertFalse(line.startswith(")"), line)
+
+    def test_paths_are_quoted_and_arguments_passed_whole(self):
+        text = "\n".join(self.lines)
+        self.assertIn('pushd "%~dp0"', text)
+        self.assertIn('echo "%~dp0"| find /i ".zip"', text)  # & or ( in the path must not break it
+        self.assertIn("%PYCMD% launch.py %*", text)
+
+    def test_each_python_problem_has_its_own_plain_message(self):
+        text = "\n".join(self.lines)
+        for expected in ("py -3 -c", "python -c", "9009", "Microsoft Store", "too old",
+                         "inside a zip file", "Extract All", "the rest of the tool is missing"):
+            self.assertIn(expected, text)
+        self.assertEqual(text.count("launch.py %*"), 1)
+        self.assertNotRegex(text, r"(?m)^python\s*$")  # never run the Store shortcut with no arguments
 
 
 if __name__ == "__main__":

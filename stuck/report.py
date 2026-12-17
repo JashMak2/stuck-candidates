@@ -1,5 +1,6 @@
 """Write the HTML report, and the entry wording shared with the email drafts."""
 from html import escape
+from urllib.parse import quote
 
 from . import dates, rules
 from .config import EMAIL, key
@@ -77,8 +78,10 @@ def listed_under(entry):
     return "Please check" if entry.please_check else None
 
 
-def _manager_section(manager):
+def _manager_section(manager, message=None):
     parts = ["<h2>%s</h2>" % escape(manager.name)]
+    if message:
+        parts.append(_email_box(message))
     if not manager.needs_attention:
         parts.append("<p>%s</p>" % ("See Problem rows below." if manager.counts[rules.PROBLEM]
                                     else "Nothing to action."))
@@ -102,21 +105,85 @@ def _manager_section(manager):
     return "".join(parts)
 
 
+MAILTO_LIMIT = 1800  # longest mailto: link we make; some mail apps cut off longer ones
+
+
+def mailto(to, subject, text):
+    """A mailto: link with To and subject, and the body only if the whole link is short enough.
+    Returns (link, body included)."""
+    head = "mailto:%s?subject=%s" % (quote(to, safe="@,"), quote(subject, safe=""))
+    full = head + "&body=" + quote(text.replace("\n", "\r\n"), safe="")
+    return (full, True) if len(full) < MAILTO_LIMIT else (head, False)
+
+
+def _email_box(message):
+    """Buttons that work in any mail program, so nothing depends on .eml files opening."""
+    to, subject, text = message
+    link, with_body = mailto(to, subject, text)
+    shown = "To: %s\nSubject: %s\n\n%s" % (to, subject, text)
+    address = ("To: " + escape(to)) if to else ("No address for this manager in config.ini. "
+                                                  "Type it in To when you send.")
+    note = "" if with_body else (
+        '<p class="warning">This email is too long for \"Open in email app\" to fill in the text. '
+        "Use <b>Copy email</b>, then paste it into a new email.</p>")
+    return ('<div class="mail"><p class="note">%s</p>'
+            '<button type="button" class="copy">Copy email</button> '
+            '<a class="button" href="%s">Open in email app</a> <span class="status" role="status"></span>'
+            "%s<details><summary>Show the email text</summary><pre>%s</pre></details></div>"
+            % (address, escape(link, quote=True), note, escape(shown)))
+
+
+SCRIPT = """document.addEventListener('click', function (event) {
+  var button = event.target.closest('button.copy');
+  if (!button) return;
+  var box = button.closest('.mail'), pre = box.querySelector('pre'), status = box.querySelector('.status');
+  function copied() { status.textContent = 'Copied. Paste it into a new email.'; }
+  function failed() {
+    box.querySelector('details').open = true;
+    var range = document.createRange(); range.selectNodeContents(pre);
+    var selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+    status.textContent = 'It could not copy by itself. The text is selected below: press Ctrl+C, then paste it into a new email.';
+  }
+  function oldWay() {
+    try {
+      var area = document.createElement('textarea');
+      area.value = pre.textContent; area.style.position = 'fixed'; area.style.opacity = '0';
+      document.body.appendChild(area); area.select();
+      var done = document.execCommand('copy');
+      document.body.removeChild(area);
+      if (done) copied(); else failed();
+    } catch (error) { failed(); }
+  }
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(pre.textContent).then(copied, oldWay);
+  } else { oldWay(); }
+});"""
+
+
 STYLE = """body{font-family:Arial,sans-serif;margin:2em;color:#222}
 table{border-collapse:collapse;margin-bottom:1.5em;width:100%}
 th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
 th{background:#f0f0f0}.note{color:#555;font-size:90%}
-.flag,.warning{background:#fff3cd;padding:4px 6px;font-weight:bold}"""
+.flag,.warning{background:#fff3cd;padding:4px 6px;font-weight:bold}
+.mail{border:1px solid #ccc;background:#fafafa;padding:8px 10px;margin:0 0 1em}
+button.copy,a.button{font:inherit;padding:6px 12px;border:1px solid #555;border-radius:4px;background:#fff;
+color:#222;text-decoration:none;cursor:pointer;display:inline-block}
+.status{margin-left:8px;font-weight:bold}pre{white-space:pre-wrap;background:#fff;padding:8px;border:1px solid #ddd}
+@media print{.mail button,.mail a.button{display:none}}"""
 
 
-HOW_TO_USE = ("<h2>How to use this report</h2><p>Open each manager's .eml draft in this folder, "
-              "check it and send it. Nothing is sent automatically. Handle the <b>Unassigned</b> "
+HOW_TO_USE = ("<h2>How to use this report</h2><p>Under each manager's name, click <b>Copy email</b> "
+              "and paste it into a new email, or click <b>Open in email app</b>. Check it and send it. "
+              "The .eml drafts in this folder are an extra way to do the same. "
+              "Nothing is sent automatically. Handle the <b>Unassigned</b> "
               "list and <b>Records to check</b> yourself, and fix any <b>Problem rows</b> in your "
               "applicant system. Records to check also appear in the manager's draft, so agree "
               "who is following them up.</p>")
 
 
-def render(result, as_of, source_name):
+def render(result, as_of, source_name, messages=None):
+    """messages: {manager name: (to, subject, body)}, from drafts.compose_all."""
+    messages = messages or {}
     parts = ['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
              "<title>Stuck candidates %s</title><style>%s</style></head><body>" % (dates.show(as_of), STYLE),
              "<h1>Stuck candidates as of %s</h1><p>From %s</p>" % (dates.show(as_of), escape(source_name)), HOW_TO_USE]
@@ -137,7 +204,7 @@ def render(result, as_of, source_name):
     parts.append(_table(names, summary))
     parts.append("<p>Rows read: %d. Blank lines skipped: %d.</p>" % (result.rows_read, result.blank_lines))
 
-    parts += [_manager_section(m) for m in result.managers]
+    parts += [_manager_section(m, messages.get(m.name)) for m in result.managers]
 
     parts.append("<h2>Flagged: records to check (%d)</h2>" % len(result.flagged))
     if result.flagged:
@@ -156,5 +223,5 @@ def render(result, as_of, source_name):
             ("Line", "Candidate", "Status", "Status date", "Manager", "Merged into line"),
             [(str(row.line), escape(who(row)), escape(row.status or "(blank)"), escape(date_text(row)),
               escape(row.manager or "(blank)"), str(into.line)) for row, into in result.merged]))
-    parts.append("</body></html>\n")
+    parts.append("<script>%s</script></body></html>\n" % SCRIPT)
     return "\n".join(parts)

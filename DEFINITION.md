@@ -63,7 +63,7 @@ Every non-blank line after the header is counted exactly once, and the five coun
 
 ## Output
 - One HTML report for the office manager: summary, warnings, each manager's list, unassigned, flags, problems.
-- One `.eml` draft per hiring manager who has stuck, flagged or "Please check" candidates. The tool sends nothing.
+- For each hiring manager who has stuck, flagged or "Please check" candidates, the report has a **Copy email** button (To, subject and body to the clipboard, with a visible text fallback) and an **Open in email app** button (a `mailto:` link with To and subject, and the body only if the whole link is under 1,800 characters; otherwise it says to use Copy). A `.eml` draft per manager is also written as an extra, because `.eml` does not behave the same in every Outlook. The tool sends nothing.
 - **Please check** (in the manager's email and the report): rows with a blank or unknown status or an impossible future date, showing the status as written.
 - Emails show each candidate's email, status date and limit, and never line numbers. Line numbers appear in the report only.
 - Candidates with no hiring manager, including "Please check" ones, go in the report's Unassigned list.

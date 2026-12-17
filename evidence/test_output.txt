@@ -1,3 +1,14 @@
+test_box_has_both_buttons_and_the_email_text (tests.test_email_buttons.ButtonTest.test_box_has_both_buttons_and_the_email_text) ... ok
+test_copy_text_matches_the_eml_draft (tests.test_email_buttons.ButtonTest.test_copy_text_matches_the_eml_draft) ... ok
+test_long_email_says_to_use_copy (tests.test_email_buttons.ButtonTest.test_long_email_says_to_use_copy) ... ok
+test_mailto_has_address_and_subject (tests.test_email_buttons.ButtonTest.test_mailto_has_address_and_subject) ... ok
+test_missing_address_says_so (tests.test_email_buttons.ButtonTest.test_missing_address_says_so) ... ok
+test_one_box_per_draft_and_eml_files_are_still_written (tests.test_email_buttons.ButtonTest.test_one_box_per_draft_and_eml_files_are_still_written) ... ok
+test_page_has_a_working_copy_script_with_a_fallback (tests.test_email_buttons.ButtonTest.test_page_has_a_working_copy_script_with_a_fallback) ... ok
+test_limit_is_on_the_whole_link (tests.test_email_buttons.MailtoTest.test_limit_is_on_the_whole_link) ... ok
+test_non_ascii_and_symbols_are_encoded (tests.test_email_buttons.MailtoTest.test_non_ascii_and_symbols_are_encoded) ... ok
+test_short_body_is_included_with_windows_line_breaks (tests.test_email_buttons.MailtoTest.test_short_body_is_included_with_windows_line_breaks) ... ok
+test_render_without_messages_has_no_boxes (tests.test_email_buttons.NoButtonsWithoutDraftsTest.test_render_without_messages_has_no_boxes) ... ok
 test_blank_dates (tests.test_files.FilesTest.test_blank_dates) ... ok
 test_blank_managers (tests.test_files.FilesTest.test_blank_managers) ... ok
 test_conflicting_statuses (tests.test_files.FilesTest.test_conflicting_statuses) ... ok
@@ -25,12 +36,17 @@ test_missing_required_column (tests.test_followups.ShapeTest.test_missing_requir
 test_spare_empty_cell_with_blank_date_is_read (tests.test_followups.ShapeTest.test_spare_empty_cell_with_blank_date_is_read) ... ok
 test_different_names_are_never_merged (tests.test_followups.SharedEmailTest.test_different_names_are_never_merged) ... ok
 test_many_names_are_summarised (tests.test_followups.SharedEmailTest.test_many_names_are_summarised) ... ok
+test_cannot_open_advice_covers_onedrive_and_ampersand (tests.test_launch.LaunchTest.test_cannot_open_advice_covers_onedrive_and_ampersand) ... ok
 test_dragged_file (tests.test_launch.LaunchTest.test_dragged_file) ... ok
 test_empty_file_is_reported_once_by_name (tests.test_launch.LaunchTest.test_empty_file_is_reported_once_by_name) ... ok
 test_errors_say_what_to_do (tests.test_launch.LaunchTest.test_errors_say_what_to_do) ... ok
 test_picked_file (tests.test_launch.LaunchTest.test_picked_file) ... ok
 test_says_who_has_no_manager (tests.test_launch.LaunchTest.test_says_who_has_no_manager) ... ok
 test_windows_launcher_has_windows_line_endings (tests.test_launch.LaunchTest.test_windows_launcher_has_windows_line_endings) ... ok
+test_each_python_problem_has_its_own_plain_message (tests.test_launch.WindowsLauncherShapeTest.test_each_python_problem_has_its_own_plain_message) ... ok
+test_every_goto_has_its_label (tests.test_launch.WindowsLauncherShapeTest.test_every_goto_has_its_label) ... ok
+test_no_parenthesised_blocks (tests.test_launch.WindowsLauncherShapeTest.test_no_parenthesised_blocks) ... ok
+test_paths_are_quoted_and_arguments_passed_whole (tests.test_launch.WindowsLauncherShapeTest.test_paths_are_quoted_and_arguments_passed_whole) ... ok
 test_quote_that_never_closes_is_flagged_and_eats_nothing (tests.test_multiline.MultilineTest.test_quote_that_never_closes_is_flagged_and_eats_nothing) ... ok
 test_stray_quote_closed_by_a_later_quoted_field_is_flagged (tests.test_multiline.MultilineTest.test_stray_quote_closed_by_a_later_quoted_field_is_flagged) ... ok
 test_unclosed_quote_on_last_line_is_flagged (tests.test_multiline.MultilineTest.test_unclosed_quote_on_last_line_is_flagged) ... ok
@@ -65,6 +81,6 @@ test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.tes
 test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
 
 ----------------------------------------------------------------------
-Ran 65 tests in 2.025s
+Ran 81 tests in 2.212s
 
 OK

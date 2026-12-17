@@ -15,9 +15,18 @@ draft for each hiring manager. **It never sends anything.** You check each draft
 3. **Read the window.** It says what it found, then opens the results folder.
    Press any key to close it.
 4. **Open report.html** in the results folder.
-5. **Send the drafts.** Open each file ending in `.eml`, check it, and send it. If it will not let
-   you edit or send, choose **Forward**, **type the manager's email address in To**, and remove "FW:" from the
-   subject.
+5. **Send the emails.** In report.html, each hiring manager has two buttons under their name.
+   - **Copy email** copies the address, subject and message. Start a new email in any mail
+     program, paste it, then move the address into **To** and the subject into **Subject**.
+   - **Open in email app** starts a new email with the address and subject filled in, and the
+     message too when it is short enough. If it says the email is too long, or nothing opens, use
+     **Copy email** instead.
+   - If **Copy email** says it could not copy, the text is shown and selected: press Ctrl+C and paste.
+
+   Check each email, then send it. The folder also has a `.eml` file per manager. That is an extra
+   way to do the same thing and does not work in every version of Outlook, so use the buttons
+   first. If you do use a `.eml` and it will not let you edit or send, choose **Forward**, **type
+   the manager's email address in To**, and remove "FW:" from the subject.
 
 ## Where the results are
 In the **out** folder, inside the tool's folder. Each run makes a new folder named with the date,
@@ -51,11 +60,18 @@ Your **help contact** is named at the top of the setup section below.
 | "mistake in the settings file" | Undo your last change to config.ini and save, or ask your help contact. |
 | "Python is not installed" | Ask your help contact, or whoever manages your computer. |
 | "the rest of the tool is missing" | Unzip the whole folder first (Windows: right-click, Extract All). |
+| "you opened this from inside a zip file" | Close the window. Right-click the zip, choose Extract All, and open the launcher from the new folder. |
+| "Python is not installed" and Windows opened the Microsoft Store | Close the Store. That is only a shortcut. Ask your help contact to install Python from python.org. |
+| "the Python on this computer is too old" | Ask your help contact to install a newer Python (3.8 or newer). |
+| "Windows could not open the folder this file is in" | Move the whole tool folder into Documents and try again. |
+| "Windows protected your PC" | Click **More info**, then **Run anyway**. Windows shows this the first time you run a file that came from the internet or an email. It only appears once. |
+| "Check the file is still there" and the file is on OneDrive | Right-click the file in File Explorer, choose **Always keep on this device**, wait for the green tick, then try again. |
+| The file name has an `&` in it and nothing works | Rename the file without the `&`. |
 | "export may be old" | Check you picked this week's file. |
 | "file may use day/month" | Ask your help contact before sending: days could be wrong. |
 | "unexpected problem" | Take a photo of the window and send it to your help contact. |
 | "close the CSV file and any open results" | Close the file in Excel and any open report or draft, then try again. If it still happens, move the tool's folder into Documents. |
-| The computer blocks the file from opening | Ask whoever manages your computer. |
+| The computer blocks the file from opening | See "Windows protected your PC" above, or unblock the zip (setup section 2). If that does not help, ask whoever manages your computer. |
 
 # For whoever sets it up
 
@@ -63,8 +79,10 @@ Your **help contact** is named at the top of the setup section below.
 
 **Tested on a Mac only. Windows and Outlook are untested.** On the Mac, the launcher was also
 double-clicked by hand in Finder and run on the sample file (see
-[evidence/manual_tests.md](evidence/manual_tests.md)). Try one full run and one draft on the office
-manager's computer before relying on it.
+[evidence/manual_tests.md](evidence/manual_tests.md)). The Windows launcher was written to handle
+the cases listed in section 5, but it has never been run on Windows. Before relying on it, do one
+full run on the office manager's computer, and try **Copy email** and **Open in email app** in the
+mail program she really uses.
 
 ## 1. Install Python
 The tool needs Python 3.8 or newer. Nothing else. Get it from https://www.python.org/downloads/
@@ -73,6 +91,14 @@ and run the installer. **If you're unsure, ask whoever manages your computer.**
 ## 2. Put the folder in place
 If it came as a zip, extract it first. On Windows, right-click the zip and choose **Extract All**.
 Do not run it from inside the zip. Put the folder somewhere easy to find, such as Documents.
+
+**Unblock the zip first.** A zip that came by download or email is marked by Windows as coming from
+the internet, and everything extracted from it inherits that mark. To avoid warnings later:
+right-click the zip, choose **Properties**, tick **Unblock** at the bottom of the General tab
+(it is only there for blocked files), click **OK**, and only then **Extract All**.
+
+**If Windows still shows "Windows protected your PC"** when you first run the launcher, click
+**More info**, then **Run anyway**. It only asks once per file.
 
 ## 3. Add the managers' email addresses
 **Do this before the first real run**, or every draft has an empty "To" line.
@@ -89,6 +115,7 @@ Do not run it from inside the zip. Put the folder somewhere easy to find, such a
 
 ## 4. Check it works
 Use `sample_export.csv` with the launcher. It should finish with "DONE" and open a results folder.
+Open report.html and click **Copy email** and **Open in email app** for one manager.
 It will say the export may be old, which is expected for the sample. **Delete that results folder
 afterwards** so nobody sends the sample drafts.
 
@@ -124,13 +151,22 @@ Add `--as-of 2026-12-01` to count days up to another date.
 
 ## Tests
 On a Mac, in this folder: `python3 -m unittest tests/test_*.py`
+These cannot run the Windows launcher or a mail program. They check the report's email buttons
+(text, `mailto:` links and copy script) and the launcher file's structure only.
 
 The rules are in [DEFINITION.md](DEFINITION.md). A run of the sample with `--as-of 2026-12-01`
 should match `tests/expected_sample.md`.
 
 ## Known limits
-- **Windows drag and drop:** a file name containing `&` and no spaces will not open. Rename it, or
-  double-click the launcher and pick the file.
+- **Windows drag and drop:** Windows only puts quotes round a dragged file's path when it has a
+  space in it. A file name with an `&` and no spaces is cut in two by Windows before the launcher
+  sees it, so it cannot be fixed here. Rename the file, or double-click the launcher and pick the
+  file. Paths with spaces, brackets and `&` with spaces are fine.
+- **Windows launcher:** it checks for `py`, then `python`, and tells apart "no Python" (including
+  the Microsoft Store shortcut), "Python too old", "opened from inside a zip" and "folder cannot be
+  opened". None of this has been run on Windows.
+- **OneDrive:** a tool folder or export on OneDrive works, but a file that is online-only has to
+  download first. If the tool cannot open it, set it to **Always keep on this device**.
 - **Two matching quote typos.** If a note starts with a stray quote and a later row's note ends
   with one, it looks exactly like a valid multi-line note. The rows between are absorbed into it
   with no warning. Compare "Rows read" with the row count in your applicant system.

@@ -90,25 +90,39 @@ def body(manager, as_of, warnings):
     return "\n".join(lines) + "\n"
 
 
-def write(result, as_of, cfg, folder):
+def compose(manager, as_of, warnings, cfg):
+    """The email for one manager as (to, subject, body), or None if there is nothing to send."""
+    if not manager.needs_attention or not any(
+            e.record.manager for e in manager.stuck + manager.flagged + manager.please_check):
+        return None  # nothing to send, or the Unassigned list
+    # People, not listings: a flagged record that is also stuck counts once.
+    count = len(manager.stuck) + len(manager.please_check) + sum(
+        1 for e in manager.flagged if not report.listed_under(e))
+    subject = "Candidates needing action (%d), as of %s" % (count, dates.show(as_of))
+    return cfg.emails.get(key(manager.name), ""), subject, body(manager, as_of, warnings)
+
+
+def compose_all(result, as_of, cfg):
+    """{manager name: (to, subject, body)} for every manager who gets an email."""
+    out = {}
+    for manager in result.managers:
+        message = compose(manager, as_of, result.warnings, cfg)
+        if message:
+            out[manager.name] = message
+    return out
+
+
+def write(result, as_of, cfg, folder, messages=None):
     """Return (manager name, path, has address) for each draft written."""
     written, used = [], set()
-    for manager in result.managers:
-        group = key(manager.name)
-        if not manager.needs_attention or not any(
-                e.record.manager for e in manager.stuck + manager.flagged + manager.please_check):
-            continue  # nothing to send, or the Unassigned list
+    for name, (address, subject, text) in (messages or compose_all(result, as_of, cfg)).items():
         message = EmailMessage()
-        address = cfg.emails.get(group)
         if address:
             message["To"] = address
-        # People, not listings: a flagged record that is also stuck counts once.
-        count = len(manager.stuck) + len(manager.please_check) + sum(
-            1 for e in manager.flagged if not report.listed_under(e))
-        message["Subject"] = "Candidates needing action (%d), as of %s" % (count, dates.show(as_of))
+        message["Subject"] = subject
         message["X-Unsent"] = "1"  # opens as an editable draft where supported
-        message.set_content(body(manager, as_of, result.warnings), charset="utf-8")
-        path = folder / _filename(manager.name, used)
+        message.set_content(text, charset="utf-8")
+        path = folder / _filename(name, used)
         path.write_bytes(message.as_bytes(policy=SMTP))
-        written.append((manager.name, path, bool(address)))
+        written.append((name, path, bool(address)))
     return written

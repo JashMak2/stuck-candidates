@@ -41,9 +41,10 @@ def process(csv_path, as_of, config_path, out):
     result = rules.evaluate(records.merge(export.rows, as_of, cfg), export, as_of, cfg)
     folder = _new_folder(Path(out), as_of.isoformat())
     page = folder / "report.html"
-    page.write_text(report.render(result, as_of, Path(csv_path).name),
+    messages = drafts.compose_all(result, as_of, cfg)
+    page.write_text(report.render(result, as_of, Path(csv_path).name, messages),
                     encoding="utf-8", errors="replace")
-    return result, page, drafts.write(result, as_of, cfg, folder)
+    return result, page, drafts.write(result, as_of, cfg, folder, messages)
 
 
 def main(argv=None):

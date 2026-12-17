@@ -57,7 +57,10 @@ def advice(error):
         return ("This does not look like the applicant export, or a column was renamed. Export it "
                 "again. If it still happens, send this message to your help contact (named in README.md).")
     if "Cannot open" in text:
-        return "Check the file is still there. If it is open in Excel, close it and try again."
+        return ("Check the file is still there. If it is open in Excel, close it and try again. "
+                "If it is on OneDrive, right-click it in File Explorer, choose Always keep on this "
+                "device, wait for the green tick, and try again. If its name contains an & sign, "
+                "rename it without the & and try again.")
     return ("Download the export again. If it still happens, send this message to your help contact "
             "(named in README.md).")
 
@@ -114,7 +117,8 @@ def main(argv, out=HERE / "out", choose=choose_file, show=open_folder):
         return 1
     except PermissionError:
         print("\nIT DID NOT WORK.\n\nWhat to do: close the CSV file and any open results, then try "
-              "again. If it still happens, move this folder into Documents.")
+              "again. If it still happens, move this folder into Documents%s."
+              % (", out of OneDrive" if "onedrive" in str(HERE).casefold() else ""))
         return 1
     except Exception:
         print("\nIT DID NOT WORK because of an unexpected problem.\n\nWhat to do: take a photo of "
@@ -127,4 +131,6 @@ def main(argv, out=HERE / "out", choose=choose_file, show=open_folder):
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):  # a name the console cannot show must not crash the run
+        sys.stdout.reconfigure(errors="replace")
     sys.exit(main(sys.argv[1:]))
