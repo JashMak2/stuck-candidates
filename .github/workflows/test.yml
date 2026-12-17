@@ -1,0 +1,66 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      # A path with spaces and parentheses, in a folder away from the tool.
+      - name: Make a CSV at an awkward path
+        shell: python
+        run: |
+          import os, shutil
+          from pathlib import Path
+          folder = Path(os.environ["RUNNER_TEMP"]) / "My Files (v2)"
+          folder.mkdir()
+          shutil.copy("sample_export.csv", folder / "applicants (final) export.csv")
+
+      # Windows: exactly what drag-and-drop does. Explorer runs the .bat with the full
+      # path in quotes as its one argument. "< nul" stops the final "pause" from waiting.
+      - name: Windows launcher, plain path
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          python .github\check_outputs.py --clean
+          call "Windows - drag CSV here.bat" "%CD%\sample_export.csv" < nul
+          python .github\check_outputs.py
+
+      - name: Windows launcher, spaces and parentheses
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          python .github\check_outputs.py --clean
+          cd /d "%RUNNER_TEMP%"
+          call "%GITHUB_WORKSPACE%\Windows - drag CSV here.bat" "%RUNNER_TEMP%\My Files (v2)\applicants (final) export.csv" < nul
+          cd /d "%GITHUB_WORKSPACE%"
+          python .github\check_outputs.py
+
+      # macOS has no .bat, so run the same launch.py the .command file runs.
+      - name: Mac launcher, plain path
+        if: runner.os == 'macOS'
+        run: |
+          python .github/check_outputs.py --clean
+          python launch.py "$PWD/sample_export.csv"
+          python .github/check_outputs.py
+
+      - name: Mac launcher, spaces and parentheses
+        if: runner.os == 'macOS'
+        run: |
+          python .github/check_outputs.py --clean
+          python launch.py "$RUNNER_TEMP/My Files (v2)/applicants (final) export.csv"
+          python .github/check_outputs.py
