@@ -45,6 +45,7 @@ test_says_who_has_no_manager (tests.test_launch.LaunchTest.test_says_who_has_no_
 test_windows_launcher_has_windows_line_endings (tests.test_launch.LaunchTest.test_windows_launcher_has_windows_line_endings) ... ok
 test_each_python_problem_has_its_own_plain_message (tests.test_launch.WindowsLauncherShapeTest.test_each_python_problem_has_its_own_plain_message) ... ok
 test_every_goto_has_its_label (tests.test_launch.WindowsLauncherShapeTest.test_every_goto_has_its_label) ... ok
+test_exits_with_pythons_exit_code_not_popds (tests.test_launch.WindowsLauncherShapeTest.test_exits_with_pythons_exit_code_not_popds) ... ok
 test_no_parenthesised_blocks (tests.test_launch.WindowsLauncherShapeTest.test_no_parenthesised_blocks) ... ok
 test_paths_are_quoted_and_arguments_passed_whole (tests.test_launch.WindowsLauncherShapeTest.test_paths_are_quoted_and_arguments_passed_whole) ... ok
 test_quote_that_never_closes_is_flagged_and_eats_nothing (tests.test_multiline.MultilineTest.test_quote_that_never_closes_is_flagged_and_eats_nothing) ... ok
@@ -81,6 +82,6 @@ test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.tes
 test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
 
 ----------------------------------------------------------------------
-Ran 81 tests in 2.212s
+Ran 82 tests in 2.380s
 
 OK

@@ -92,6 +92,17 @@ class WindowsLauncherShapeTest(unittest.TestCase):
         self.assertIn('echo "%~dp0"| find /i ".zip"', text)  # & or ( in the path must not break it
         self.assertIn("%PYCMD% launch.py %*", text)
 
+    def test_exits_with_pythons_exit_code_not_popds(self):
+        lines = [l for l in self.lines if l]
+        self.assertEqual(lines[-1], "exit /b %EXITCODE%")
+        self.assertLess(lines.index("popd"), len(lines) - 1)
+        run = lines.index("%PYCMD% launch.py %*")
+        self.assertEqual(lines[run + 1], 'set "EXITCODE=%errorlevel%"')  # read before anything else runs
+        self.assertIn('set "EXITCODE=1"', lines)  # failure unless Python says otherwise
+        self.assertLess(lines.index('set "EXITCODE=1"'), lines.index('pushd "%~dp0"'))
+        self.assertEqual([l for l in lines if "EXITCODE" in l and "set" in l and l != 'set "EXITCODE=1"'],
+                         ['set "EXITCODE=%errorlevel%"'])
+
     def test_each_python_problem_has_its_own_plain_message(self):
         text = "\n".join(self.lines)
         for expected in ("py -3 -c", "python -c", "9009", "Microsoft Store", "too old",

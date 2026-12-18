@@ -1,13 +1,14 @@
 @echo off
 rem Drag the applicant CSV onto this file, or double-click it and pick the file.
 rem Keep this file plain ASCII, and keep ( ) out of the commands: cmd.exe is fussy about both.
+rem Exit code: 0 when the tool finished, otherwise what Python returned, or 1 if it could not start.
+set "EXITCODE=1"
 pushd "%~dp0"
 if errorlevel 1 goto cantenter
 if not exist "launch.py" goto notextracted
 
 set "PYCMD="
 set "OLDPYTHON="
-set "NOTFOUND="
 
 rem 1. The "py" launcher that python.org installs.
 py -3 -c "import sys; sys.exit(sys.version_info < (3, 8))" >nul 2>&1
@@ -28,6 +29,7 @@ goto nopython
 
 :runit
 %PYCMD% launch.py %*
+set "EXITCODE=%errorlevel%"
 goto finish
 
 :nopython
@@ -67,3 +69,4 @@ echo.
 echo Press any key to close this window.
 pause >nul
 popd
+exit /b %EXITCODE%

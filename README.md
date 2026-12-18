@@ -71,6 +71,8 @@ Your **help contact** is named at the top of the setup section below.
 | "file may use day/month" | Ask your help contact before sending: days could be wrong. |
 | "unexpected problem" | Take a photo of the window and send it to your help contact. |
 | "close the CSV file and any open results" | Close the file in Excel and any open report or draft, then try again. If it still happens, move the tool's folder into Documents. |
+| A message from IT or Windows saying the file or program is blocked by your administrator or policy, or you cannot install Python | Your IT team has locked the computer. Ask IT to install Python from python.org, or to allow the `.bat` file. Or ask your help contact to run the tool on their computer with your CSV and email you the results folder (zip it first). Do not email the CSV or results to anyone outside your company: they contain applicant names and emails. |
+| Windows says "Windows cannot access the specified device, path, or file", or the window closes straight away and nothing happens | Same as the row above. If the folder is a downloaded zip, also unblock it (setup section 2). |
 | The computer blocks the file from opening | See "Windows protected your PC" above, or unblock the zip (setup section 2). If that does not help, ask whoever manages your computer. |
 
 # For whoever sets it up

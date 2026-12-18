@@ -69,6 +69,15 @@ Every non-blank line after the header is counted exactly once, and the five coun
 - Candidates with no hiring manager, including "Please check" ones, go in the report's Unassigned list.
 - Python standard library only.
 
+## Assumptions
+Until the customer answers questions 12 and 16, the tool is built for this:
+- **Windows 11 with Microsoft 365.** The office manager's Outlook version is unknown: it could be
+  new Outlook, classic Outlook or Outlook on the web. The tool must not depend on any one of them.
+  That is why **Copy email** (paste into any new email) is the main way to send, and the `.eml`
+  drafts are only a bonus for versions that open them.
+- **Her PC is not locked down by IT.** She can run a `.bat` file, and Python can be installed on it.
+  If this is wrong, see "If something goes wrong" in the README.
+
 ## Questions for the customer
 1. What does Status Date mean: when the status was set, or for Interview Scheduled, the interview date?
 2. Does Interview Requested mean you invited them, or they asked for an interview?
@@ -85,3 +94,5 @@ Every non-blank line after the header is counted exactly once, and the five coun
 13. Should managers see assessment scores?
 14. Does applicant data have to stay on that computer?
 15. What do you type when a candidate has no email?
+16. Does IT manage the office manager's PC? Can she run a `.bat` file, and can Python be installed
+    on it? (Question 12 asks which Outlook she uses: new Outlook, classic Outlook or Outlook on the web.)
