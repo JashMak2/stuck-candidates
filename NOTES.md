@@ -7,7 +7,7 @@
 3. **One-click actions in the email.** "Book interview" or "Reject" buttons that update Discovered, so managers act without logging in.
 4. **Fix data at the source.** All 10 Electrician candidates had no hiring manager, and 5 rows had no status date. Making those fields required, or setting a default manager per job, removes most of the warnings.
 5. **Package it as a single app.** Build one `.exe` for Windows (and one app for Mac) so nobody has to install Python. It also helps on locked-down PCs: IT approves one signed file instead of Python and a `.bat`. It would remove the Python checks from the launcher and half of the setup section.
-6. **Test on her real setup.** Windows and Outlook are untested. I'd sit with her for the first run.
+6. **Test on her real setup.** Windows 11 with new Outlook was dry-run in a VM; classic Outlook and the web version are untested. I'd sit with her for the first run.
 
 ## What's reusable for the other 200 customers
 

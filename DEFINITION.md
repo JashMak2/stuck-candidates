@@ -63,7 +63,7 @@ Every non-blank line after the header is counted exactly once, and the five coun
 
 ## Output
 - One HTML report for the office manager: summary, warnings, each manager's list, unassigned, flags, problems.
-- For each hiring manager who has stuck, flagged or "Please check" candidates, the report has a **Copy email** button (To, subject and body to the clipboard, with a visible text fallback) and an **Open in email app** button (a `mailto:` link with To and subject, and the body only if the whole link is under 1,800 characters; otherwise it says to use Copy). A `.eml` draft per manager is also written as an extra, because `.eml` does not behave the same in every Outlook. The tool sends nothing.
+- For each hiring manager who has stuck, flagged or "Please check" candidates, the report has a box with two options. **A: the ready draft**, a `.eml` file, one per manager, that opens as an editable draft (it worked in new Outlook on Windows 11). **B: any mail app**: **Open in email app** (a `mailto:` link with To and subject only, because mail apps drop or cut a body) and **Copy message** (the body only). Backup buttons **Copy address** and **Copy subject**. Nothing that gets copied contains "To:" or "Subject:" lines, because pasting them into the To box makes bad addresses. The tool sends nothing.
 - **Please check** (in the manager's email and the report): rows with a blank or unknown status or an impossible future date, showing the status as written.
 - Emails show each candidate's email, status date and limit, and never line numbers. Line numbers appear in the report only.
 - Candidates with no hiring manager, including "Please check" ones, go in the report's Unassigned list.
@@ -73,8 +73,9 @@ Every non-blank line after the header is counted exactly once, and the five coun
 Until the customer answers questions 12 and 16, the tool is built for this:
 - **Windows 11 with Microsoft 365.** The office manager's Outlook version is unknown: it could be
   new Outlook, classic Outlook or Outlook on the web. The tool must not depend on any one of them.
-  That is why **Copy email** (paste into any new email) is the main way to send, and the `.eml`
-  drafts are only a bonus for versions that open them.
+  That is why there are two ways to send. The `.eml` draft (option A) is the fastest and works in
+  new Outlook, but may open read-only in other versions. Option B (open a new email, then copy the
+  message in) works in any mail app, so each email has both.
 - **Her PC is not locked down by IT.** She can run a `.bat` file, and Python can be installed on it.
   If this is wrong, see "If something goes wrong" in the README.
 

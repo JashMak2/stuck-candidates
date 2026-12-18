@@ -42,9 +42,11 @@ def process(csv_path, as_of, config_path, out):
     folder = _new_folder(Path(out), as_of.isoformat())
     page = folder / "report.html"
     messages = drafts.compose_all(result, as_of, cfg)
-    page.write_text(report.render(result, as_of, Path(csv_path).name, messages),
+    written = drafts.write(result, as_of, cfg, folder, messages)
+    page.write_text(report.render(result, as_of, Path(csv_path).name, messages,
+                                  {name: path.name for name, path, _ in written}),
                     encoding="utf-8", errors="replace")
-    return result, page, drafts.write(result, as_of, cfg, folder, messages)
+    return result, page, written
 
 
 def main(argv=None):

@@ -78,10 +78,10 @@ def listed_under(entry):
     return "Please check" if entry.please_check else None
 
 
-def _manager_section(manager, message=None):
+def _manager_section(manager, message=None, filename=None):
     parts = ["<h2>%s</h2>" % escape(manager.name)]
     if message:
-        parts.append(_email_box(message))
+        parts.append(_email_box(manager.name, message, filename))
     if not manager.needs_attention:
         parts.append("<p>%s</p>" % ("See Problem rows below." if manager.counts[rules.PROBLEM]
                                     else "Nothing to action."))
@@ -105,49 +105,67 @@ def _manager_section(manager, message=None):
     return "".join(parts)
 
 
-MAILTO_LIMIT = 1800  # longest mailto: link we make; some mail apps cut off longer ones
+def mailto(to, subject):
+    """A mailto: link with only To and subject. Mail apps drop or cut a body, so it is copied instead."""
+    return "mailto:%s?subject=%s" % (quote(to, safe="@,"), quote(subject, safe=""))
 
 
-def mailto(to, subject, text):
-    """A mailto: link with To and subject, and the body only if the whole link is short enough.
-    Returns (link, body included)."""
-    head = "mailto:%s?subject=%s" % (quote(to, safe="@,"), quote(subject, safe=""))
-    full = head + "&body=" + quote(text.replace("\n", "\r\n"), safe="")
-    return (full, True) if len(full) < MAILTO_LIMIT else (head, False)
+def _copy_button(what, label):
+    return '<button type="button" class="copy" data-what="%s">%s</button>' % (what, label)
 
 
-def _email_box(message):
-    """Buttons that work in any mail program, so nothing depends on .eml files opening."""
+def _email_box(name, message, filename):
+    """Two ways to send, so nothing depends on one mail program. Nothing pasted has To: or Subject: lines."""
     to, subject, text = message
-    link, with_body = mailto(to, subject, text)
-    shown = "To: %s\nSubject: %s\n\n%s" % (to, subject, text)
-    address = ("To: " + escape(to)) if to else ("No address for this manager in config.ini. "
-                                                  "Type it in To when you send.")
-    note = "" if with_body else (
-        '<p class="warning">This email is too long for \"Open in email app\" to fill in the text. '
-        "Use <b>Copy email</b>, then paste it into a new email.</p>")
-    return ('<div class="mail"><p class="note">%s</p>'
-            '<button type="button" class="copy">Copy email</button> '
-            '<a class="button" href="%s">Open in email app</a> <span class="status" role="status"></span>'
-            "%s<details><summary>Show the email text</summary><pre>%s</pre></details></div>"
-            % (address, escape(link, quote=True), note, escape(shown)))
+    parts = ['<div class="mail">']
+    if filename:
+        parts.append(
+            '<p><b>Option A: open the ready draft</b> (fastest)</p>'
+            '<p><a class="button" href="%s">Open the ready draft</a> or double-click <b>%s</b> in this '
+            "folder. It opens as a draft with To, subject and message already filled in, ready to "
+            "send. This worked in new Outlook on Windows 11. If it opens read-only in your Outlook, "
+            "use option B.</p>" % (escape(quote(filename), quote=True), escape(filename)))
+    parts.append("<p><b>Option B: works in any mail app</b></p><ol>")
+    if to:
+        parts.append('<li>Click <a class="button" href="%s">Open in email app</a>. A new email opens '
+                     'with <b data-text="address">%s</b> in To and the subject filled in.</li>'
+                     % (escape(mailto(to, subject), quote=True), escape(to)))
+    else:
+        parts.append('<li>Click <a class="button" href="%s">Open in email app</a>. A new email opens '
+                     "with the subject filled in. <b>There is no address for %s in config.ini</b>, so "
+                     "type it in To.</li>" % (escape(mailto(to, subject), quote=True), escape(name)))
+    parts.append("<li>Click %s, click in the message area of the new email, then paste.</li></ol>"
+                 % _copy_button("body", "Copy message"))
+    backup = [_copy_button("subject", "Copy subject") + " (click in Subject, then paste)"]
+    if to:
+        backup.insert(0, _copy_button("address", "Copy address") + " (click in To, then paste)")
+    parts.append('<p class="note">If <b>Open in email app</b> does nothing, start a new email yourself '
+                 "and use these: %s. Subject: <span data-text=\"subject\">%s</span></p>"
+                 % (" ".join(backup), escape(subject)))
+    parts.append('<p class="status" role="status"></p>'
+                 '<details><summary>Show the message text</summary><pre data-text="body">%s</pre></details></div>'
+                 % escape(text))
+    return "".join(parts)
 
 
 SCRIPT = """document.addEventListener('click', function (event) {
   var button = event.target.closest('button.copy');
   if (!button) return;
-  var box = button.closest('.mail'), pre = box.querySelector('pre'), status = box.querySelector('.status');
-  function copied() { status.textContent = 'Copied. Paste it into a new email.'; }
+  var box = button.closest('.mail'), what = button.getAttribute('data-what');
+  var source = box.querySelector('[data-text="' + what + '"]'), status = box.querySelector('.status');
+  var where = {body: 'Click in the message area of the new email, then paste.',
+               address: 'Click in To, then paste.', subject: 'Click in Subject, then paste.'};
+  function copied() { status.textContent = 'Copied the ' + (what === 'body' ? 'message' : what) + '. ' + where[what]; }
   function failed() {
-    box.querySelector('details').open = true;
-    var range = document.createRange(); range.selectNodeContents(pre);
+    var details = source.closest('details'); if (details) details.open = true;
+    var range = document.createRange(); range.selectNodeContents(source);
     var selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
-    status.textContent = 'It could not copy by itself. The text is selected below: press Ctrl+C, then paste it into a new email.';
+    status.textContent = 'It could not copy by itself. The text is selected: press Ctrl+C, then paste it where it belongs.';
   }
   function oldWay() {
     try {
       var area = document.createElement('textarea');
-      area.value = pre.textContent; area.style.position = 'fixed'; area.style.opacity = '0';
+      area.value = source.textContent; area.style.position = 'fixed'; area.style.opacity = '0';
       document.body.appendChild(area); area.select();
       var done = document.execCommand('copy');
       document.body.removeChild(area);
@@ -155,7 +173,7 @@ SCRIPT = """document.addEventListener('click', function (event) {
     } catch (error) { failed(); }
   }
   if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(pre.textContent).then(copied, oldWay);
+    navigator.clipboard.writeText(source.textContent).then(copied, oldWay);
   } else { oldWay(); }
 });"""
 
@@ -172,18 +190,18 @@ color:#222;text-decoration:none;cursor:pointer;display:inline-block}
 @media print{.mail button,.mail a.button{display:none}}"""
 
 
-HOW_TO_USE = ("<h2>How to use this report</h2><p>Under each manager's name, click <b>Copy email</b> "
-              "and paste it into a new email, or click <b>Open in email app</b>. Check it and send it. "
-              "The .eml drafts in this folder are an extra way to do the same. "
-              "Nothing is sent automatically. Handle the <b>Unassigned</b> "
-              "list and <b>Records to check</b> yourself, and fix any <b>Problem rows</b> in your "
-              "applicant system. Records to check also appear in the manager's draft, so agree "
-              "who is following them up.</p>")
+HOW_TO_USE = ("<h2>How to use this report</h2><p>Under each manager's name there are two ways to "
+              "send their email. <b>Option A</b> opens a ready draft. <b>Option B</b> works in any mail "
+              "app. Check the email, then send it. Nothing is sent automatically. Handle the "
+              "<b>Unassigned</b> list and <b>Records to check</b> yourself, and fix any <b>Problem "
+              "rows</b> in your applicant system. Records to check also appear in the manager's "
+              "email, so agree who is following them up.</p>")
 
 
-def render(result, as_of, source_name, messages=None):
-    """messages: {manager name: (to, subject, body)}, from drafts.compose_all."""
-    messages = messages or {}
+def render(result, as_of, source_name, messages=None, files=None):
+    """messages: {manager name: (to, subject, body)}, from drafts.compose_all.
+    files: {manager name: .eml file name in the same folder}."""
+    messages, files = messages or {}, files or {}
     parts = ['<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
              "<title>Stuck candidates %s</title><style>%s</style></head><body>" % (dates.show(as_of), STYLE),
              "<h1>Stuck candidates as of %s</h1><p>From %s</p>" % (dates.show(as_of), escape(source_name)), HOW_TO_USE]
@@ -204,7 +222,7 @@ def render(result, as_of, source_name, messages=None):
     parts.append(_table(names, summary))
     parts.append("<p>Rows read: %d. Blank lines skipped: %d.</p>" % (result.rows_read, result.blank_lines))
 
-    parts += [_manager_section(m, messages.get(m.name)) for m in result.managers]
+    parts += [_manager_section(m, messages.get(m.name), files.get(m.name)) for m in result.managers]
 
     parts.append("<h2>Flagged: records to check (%d)</h2>" % len(result.flagged))
     if result.flagged:

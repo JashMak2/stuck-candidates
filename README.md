@@ -15,18 +15,23 @@ draft for each hiring manager. **It never sends anything.** You check each draft
 3. **Read the window.** It says what it found, then opens the results folder.
    Press any key to close it.
 4. **Open report.html** in the results folder.
-5. **Send the emails.** In report.html, each hiring manager has two buttons under their name.
-   - **Copy email** copies the address, subject and message. Start a new email in any mail
-     program, paste it, then move the address into **To** and the subject into **Subject**.
-   - **Open in email app** starts a new email with the address and subject filled in, and the
-     message too when it is short enough. If it says the email is too long, or nothing opens, use
-     **Copy email** instead.
-   - If **Copy email** says it could not copy, the text is shown and selected: press Ctrl+C and paste.
+5. **Send the emails.** In report.html, each hiring manager has a box with two options.
+   - **Option A (fastest): open the ready draft.** Double-click the manager's `.eml` file in the
+     results folder (or click **Open the ready draft** in the report). It opens as a draft with
+     To, subject and message already filled in. Check it and click Send. If it opens read-only in
+     your Outlook, use option B.
+   - **Option B (works in any mail app):**
+     1. Click **Open in email app**. A new email opens with the address and subject filled in.
+     2. Click **Copy message**, click in the **message area** of the new email, then paste.
+        Do not paste into To or Subject.
+   - If **Open in email app** does nothing, start a new email yourself. Click **Copy address**,
+     click in To, and paste. Click **Copy subject**, click in Subject, and paste.
+   - If a copy button says it could not copy, the text is selected: press Ctrl+C, then paste.
 
-   Check each email, then send it. The folder also has a `.eml` file per manager. That is an extra
-   way to do the same thing and does not work in every version of Outlook, so use the buttons
-   first. If you do use a `.eml` and it will not let you edit or send, choose **Forward**, **type
-   the manager's email address in To**, and remove "FW:" from the subject.
+   If a draft has no address, there is no **Copy address** button. Type the manager's address in
+   To, or fill in `config.ini` (setup section 3). If you open a `.eml` and it will not let you edit
+   or send, choose **Forward**, **type the manager's email address in To**, and remove "FW:" from
+   the subject, or use option B.
 
 ## Where the results are
 In the **out** folder, inside the tool's folder. Each run makes a new folder named with the date,
@@ -79,12 +84,17 @@ Your **help contact** is named at the top of the setup section below.
 
 **Help contact: ____** (fill this in when you set it up)
 
-**Tested on a Mac only. Windows and Outlook are untested.** On the Mac, the launcher was also
-double-clicked by hand in Finder and run on the sample file (see
-[evidence/manual_tests.md](evidence/manual_tests.md)). The Windows launcher was written to handle
-the cases listed in section 5, but it has never been run on Windows. Before relying on it, do one
-full run on the office manager's computer, and try **Copy email** and **Open in email app** in the
-mail program she really uses.
+**What has been tested.**
+- **Mac:** the launcher was double-clicked by hand in Finder and run on the sample file.
+- **Windows 11 (a virtual machine) with new Outlook:** **Open in email app** opened a new email
+  with To and subject filled in, and double-clicking a `.eml` file opened an editable draft with
+  everything filled in. The old combined "Copy email" button did not work there, because the
+  cursor starts in To, so it was replaced by option B.
+- **Not tested:** classic Outlook and Outlook on the web. The **Copy message** step in option B.
+  The Windows launcher's handling of the cases in section 5 (no result was reported for it).
+
+Details are in [evidence/manual_tests.md](evidence/manual_tests.md). Before relying on it, do one
+full run on the office manager's computer and send one real draft.
 
 ## 1. Install Python
 The tool needs Python 3.8 or newer. Nothing else. Get it from https://www.python.org/downloads/
@@ -103,21 +113,25 @@ right-click the zip, choose **Properties**, tick **Unblock** at the bottom of th
 **More info**, then **Run anyway**. It only asks once per file.
 
 ## 3. Add the managers' email addresses
-**Do this before the first real run**, or every draft has an empty "To" line.
+**Do this before the first real run**, or every draft has an empty "To" line, and the launcher will say which managers have no address.
 
 1. Open `config.ini` in Notepad (Windows) or TextEdit (Mac).
-2. Under `[managers]` at the bottom, add one line per hiring manager, with the name exactly as it
-   appears in the export. **Do not put `#` at the start**: that turns the line into a note.
+2. Go to `[managers]` at the bottom. There is one line per hiring manager, with the name exactly
+   as it appears in the export. **Type the email address after the `=` sign.** Do not put `#` at
+   the start of a line: that turns it into a note and it is ignored.
 
        [managers]
        Dana Wu = dana@yourcompany.com
        Mike Torres = mike@yourcompany.com
 
+   To add a manager, copy one of the lines and change the name. A line with nothing after the `=`
+   means no address: the draft is still made, and the launcher says "No email address for ... in
+   config.ini."
 3. **Save the file.**
 
 ## 4. Check it works
 Use `sample_export.csv` with the launcher. It should finish with "DONE" and open a results folder.
-Open report.html and click **Copy email** and **Open in email app** for one manager.
+Open report.html and try option A and option B for one manager.
 It will say the export may be old, which is expected for the sample. **Delete that results folder
 afterwards** so nobody sends the sample drafts.
 

@@ -92,9 +92,10 @@ def summary(result, page, written):
         "Next: open report.html in that folder.",
     ]
     if written:
-        lines.append("Then check and send these email drafts:")
-        lines += ["  %s%s" % (path.name, "" if has_address else "  (no email address yet: type it in)")
-                  for _, path, has_address in written]
+        lines.append("Then send each manager's email. The report has the buttons, or double-click these drafts:")
+        lines += ["  " + path.name for _, path, _ in written]
+        lines += ["No email address for %s in config.ini." % name
+                  for name, _, has_address in written if not has_address]
     else:
         lines.append("There are no email drafts this time.")
     return "\n".join(lines)

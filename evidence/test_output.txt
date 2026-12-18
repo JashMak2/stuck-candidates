@@ -1,14 +1,19 @@
-test_box_has_both_buttons_and_the_email_text (tests.test_email_buttons.ButtonTest.test_box_has_both_buttons_and_the_email_text) ... ok
-test_copy_text_matches_the_eml_draft (tests.test_email_buttons.ButtonTest.test_copy_text_matches_the_eml_draft) ... ok
-test_long_email_says_to_use_copy (tests.test_email_buttons.ButtonTest.test_long_email_says_to_use_copy) ... ok
-test_mailto_has_address_and_subject (tests.test_email_buttons.ButtonTest.test_mailto_has_address_and_subject) ... ok
-test_missing_address_says_so (tests.test_email_buttons.ButtonTest.test_missing_address_says_so) ... ok
-test_one_box_per_draft_and_eml_files_are_still_written (tests.test_email_buttons.ButtonTest.test_one_box_per_draft_and_eml_files_are_still_written) ... ok
-test_page_has_a_working_copy_script_with_a_fallback (tests.test_email_buttons.ButtonTest.test_page_has_a_working_copy_script_with_a_fallback) ... ok
-test_limit_is_on_the_whole_link (tests.test_email_buttons.MailtoTest.test_limit_is_on_the_whole_link) ... ok
+test_backup_buttons (tests.test_email_buttons.BoxTest.test_backup_buttons) ... ok
+test_mailto_has_only_address_and_subject (tests.test_email_buttons.BoxTest.test_mailto_has_only_address_and_subject) ... ok
+test_missing_address_is_said_in_step_one (tests.test_email_buttons.BoxTest.test_missing_address_is_said_in_step_one) ... ok
+test_nothing_pasteable_has_to_or_subject_lines (tests.test_email_buttons.BoxTest.test_nothing_pasteable_has_to_or_subject_lines) ... ok
+test_one_box_per_draft_and_eml_files_are_written (tests.test_email_buttons.BoxTest.test_one_box_per_draft_and_eml_files_are_written) ... ok
+test_option_a_comes_first_and_links_to_the_eml_file (tests.test_email_buttons.BoxTest.test_option_a_comes_first_and_links_to_the_eml_file) ... ok
+test_option_b_has_two_steps_in_order (tests.test_email_buttons.BoxTest.test_option_b_has_two_steps_in_order) ... ok
+test_script_has_a_fallback_and_parses (tests.test_email_buttons.BoxTest.test_script_has_a_fallback_and_parses) ... ok
+test_there_is_no_combined_copy_button (tests.test_email_buttons.BoxTest.test_there_is_no_combined_copy_button) ... ok
+test_what_is_copied_matches_the_eml_draft (tests.test_email_buttons.BoxTest.test_what_is_copied_matches_the_eml_draft) ... ok
+test_filled_in_line_is_used_and_names_ignore_case (tests.test_email_buttons.ConfigManagersTest.test_filled_in_line_is_used_and_names_ignore_case) ... ok
+test_no_address_is_named_in_the_summary_window (tests.test_email_buttons.ConfigManagersTest.test_no_address_is_named_in_the_summary_window) ... ok
+test_shipped_config_has_active_lines_and_no_address (tests.test_email_buttons.ConfigManagersTest.test_shipped_config_has_active_lines_and_no_address) ... ok
+test_encoding (tests.test_email_buttons.MailtoTest.test_encoding) ... ok
 test_non_ascii_and_symbols_are_encoded (tests.test_email_buttons.MailtoTest.test_non_ascii_and_symbols_are_encoded) ... ok
-test_short_body_is_included_with_windows_line_breaks (tests.test_email_buttons.MailtoTest.test_short_body_is_included_with_windows_line_breaks) ... ok
-test_render_without_messages_has_no_boxes (tests.test_email_buttons.NoButtonsWithoutDraftsTest.test_render_without_messages_has_no_boxes) ... ok
+test_render_without_messages_has_no_boxes (tests.test_email_buttons.NoBoxesWithoutDraftsTest.test_render_without_messages_has_no_boxes) ... ok
 test_blank_dates (tests.test_files.FilesTest.test_blank_dates) ... ok
 test_blank_managers (tests.test_files.FilesTest.test_blank_managers) ... ok
 test_conflicting_statuses (tests.test_files.FilesTest.test_conflicting_statuses) ... ok
@@ -82,6 +87,6 @@ test_15_comma_only_rows_do_not_bury_the_report (tests.test_review.ReviewTest.tes
 test_16_merged_rows_are_listed (tests.test_review.ReviewTest.test_16_merged_rows_are_listed) ... ok
 
 ----------------------------------------------------------------------
-Ran 82 tests in 2.380s
+Ran 87 tests in 2.015s
 
 OK
