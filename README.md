@@ -86,12 +86,22 @@ Your **help contact** is named at the top of the setup section below.
 
 **What has been tested.**
 - **Mac:** the launcher was double-clicked by hand in Finder and run on the sample file.
-- **Windows 11 (a virtual machine) with new Outlook:** **Open in email app** opened a new email
-  with To and subject filled in, and double-clicking a `.eml` file opened an editable draft with
-  everything filled in. The old combined "Copy email" button did not work there, because the
-  cursor starts in To, so it was replaced by option B.
-- **Not tested:** classic Outlook and Outlook on the web. The **Copy message** step in option B.
-  The Windows launcher's handling of the cases in section 5 (no result was reported for it).
+- **Windows 11 (a fresh virtual machine user with no Python), new Outlook**, from the GitHub zip:
+  - Downloaded the zip, unblocked it in Properties, extracted it.
+  - Before Python was installed, dragging the CSV onto the launcher showed the plain "Python is not
+    installed" message with what to do.
+  - Installed Python from python.org following this README, through the Python install manager.
+    No mismatches with the README were found.
+  - With `Mike Torres =` filled in and `Dana Wu =` left empty, the summary window named Dana Wu as
+    having no email address.
+  - **Option A:** double-clicking `Mike Torres.eml` opened an editable draft in new Outlook with
+    To, Subject and message filled in. It was sent and arrived in the inbox.
+  - **Option B:** **Open in email app** filled in To and Subject, **Copy message** pasted only the
+    body into the message area. It was sent and arrived in the inbox.
+- **Not tested:** classic Outlook and Outlook on the web. **Copy address** and **Copy subject**.
+  The launcher's other Windows cases: a path with `&`, OneDrive, `py` missing but `python`
+  present, the Microsoft Store Python shortcut, Python too old, running from inside a zip, and
+  "Windows protected your PC".
 
 Details are in [evidence/manual_tests.md](evidence/manual_tests.md). Before relying on it, do one
 full run on the office manager's computer and send one real draft.
@@ -99,6 +109,8 @@ full run on the office manager's computer and send one real draft.
 ## 1. Install Python
 The tool needs Python 3.8 or newer. Nothing else. Get it from https://www.python.org/downloads/
 and run the installer. **If you're unsure, ask whoever manages your computer.**
+Python from python.org now installs through the Python install manager. To uninstall Python later,
+remove Python first and the Python install manager last.
 
 ## 2. Put the folder in place
 If it came as a zip, extract it first. On Windows, right-click the zip and choose **Extract All**.

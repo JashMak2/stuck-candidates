@@ -27,15 +27,30 @@ Dry run by the project owner on a fresh Windows 11 VM with new Outlook. What was
 - Also found: the commented example in `config.ini` was copied with the `#` left in, so it was
   ignored. `[managers]` now has active lines to fill in.
 
-Not reported, so not claimed: the launcher run on the VM, and the new option B steps (Copy message,
-Copy address, Copy subject) after the redesign.
+That run did not report on the launcher or on the redesigned option B. The next section does.
+
+## Windows 11 virtual machine, from scratch (17 Dec 2026)
+Recorded by the project owner on a fresh Windows 11 VM user with no Python, with new Outlook.
+
+1. Downloaded the zip from GitHub, unblocked it in Properties, extracted it.
+2. Before Python was installed, dragged the CSV onto the launcher. It showed the plain "Python is not
+   installed" message with what to do.
+3. Installed Python from python.org following the README, through the Python install manager.
+   README mismatches: none.
+4. Filled in `Mike Torres =` in `config.ini` and left `Dana Wu =` empty. The summary window named
+   Dana Wu as having no email address.
+5. **Option A:** double-clicking `Mike Torres.eml` opened it in new Outlook as an editable draft
+   with To, Subject and body filled in. It was sent.
+6. **Option B:** **Open in email app** filled in To and Subject. **Copy message** pasted only the
+   body into the message area. It was sent.
+7. Both emails arrived in the inbox.
 
 ## Not tested
-- The Windows launcher, including the hardening for spaces, `&`, OneDrive, missing `py`, the
-  Microsoft Store Python shortcut and running from inside a zip. Only its structure is checked by
-  automated tests; the batch commands themselves have never run.
-- The report's copy buttons (**Copy message**, **Copy address**, **Copy subject**) in a real browser.
-  The script was checked with a stand-in page in Node, not a browser.
 - Classic Outlook and Outlook on the web: opening a `.eml` draft, and Open in email app.
-- Sending a draft.
+- **Copy address** and **Copy subject** in a real browser. (**Copy message** worked on the VM. The
+  script was otherwise only checked with a stand-in page in Node.)
+- The Windows launcher's other cases: a file path with `&`, files on OneDrive, `py` missing but
+  `python` present, the Microsoft Store Python shortcut, Python older than 3.8, running from inside
+  a zip, and "Windows protected your PC". Only the structure of the `.bat` is checked by automated
+  tests for these.
 - A copy of the folder that arrived by download or email, which macOS may block.
